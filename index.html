@@ -388,7 +388,7 @@
 
     function redondearEspecial(num) {
       const escalado = Math.round((num / 1000) * 10) / 10;
-      return escalado.toFixed(1).replace(".", ",");
+      return escalado.toFixed(1);
     }
 
     const listaCampos = document.getElementById("listaCampos");

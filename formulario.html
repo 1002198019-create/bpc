@@ -101,6 +101,43 @@
       border: 1px solid #a1a1aa;
       border-radius: var(--radius);
       overflow-x: auto;
+      position: relative;
+      cursor: crosshair;
+    }
+
+    .table-crosshair {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+    }
+
+    .table-crosshair.is-visible {
+      opacity: 1;
+    }
+
+    .table-crosshair::before,
+    .table-crosshair::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      background: rgba(37, 99, 235, 0.32);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .table-crosshair::before {
+      left: 0;
+      right: 0;
+      height: 1px;
+      top: var(--cross-y, -100px);
+    }
+
+    .table-crosshair::after {
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      left: var(--cross-x, -100px);
     }
 
     table {
@@ -298,6 +335,49 @@
       background: var(--row-hover);
     }
 
+    tbody tr.is-hovered-row td:not(.col-group) {
+      background: var(--row-hover);
+    }
+
+    tbody td.col-check.is-hovered-col {
+      background: #dbeafe;
+      box-shadow: inset 0 0 0 1px #60a5fa;
+      cursor: crosshair;
+    }
+
+    tbody tr.is-hovered-row td.col-check.is-hovered-col {
+      background: #bfdbfe;
+      box-shadow: inset 0 0 0 2px #2563eb;
+    }
+
+    thead th.col-spool-add {
+      width: 42px;
+      padding: 4px;
+      text-align: center;
+      background: #f4f4f5;
+    }
+
+    .btn-add-column {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1.5px solid #71717a;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #09090b;
+      font-size: 20px;
+      line-height: 27px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-add-column:hover {
+      background: #dbeafe;
+      border-color: #2563eb;
+      transform: scale(1.08);
+    }
+
     tbody tr.is-focused-row td.col-step,
     tbody tr.is-focused-row td.col-num {
       background: #bae6fd;
@@ -340,6 +420,7 @@
     </div>
 
     <div class="table-wrap">
+      <div id="tableCrosshair" class="table-crosshair" aria-hidden="true"></div>
       <table>
         <thead>
           <tr id="encabezadoSuperior" class="top-banner"></tr>
@@ -367,8 +448,6 @@
       "Nota FFW"
     ];
 
-    const COLS_POR_TRAMO = 10;
-
     function cargarEstado() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -383,6 +462,10 @@
     let inicioTramo = guardado && Number.isInteger(guardado.inicioTramo) && guardado.inicioTramo >= 1
       ? guardado.inicioTramo
       : 1;
+    let cantidadColumnas = guardado && Number.isInteger(guardado.cantidadColumnas) && guardado.cantidadColumnas >= 1
+      ? guardado.cantidadColumnas
+      : 1;
+    const COLS_POR_TRAMO = () => cantidadColumnas;
 
     const manualSpoolsMap = new Map(Object.entries(guardado?.manualSpools || {}));
     const checksMap = new Map(Object.entries(guardado?.checks || {}));
@@ -393,10 +476,13 @@
     let celdasCheckMatriz = [];
     let columnaActivaIdx = 0;
     let filaEnfocadaIdx = null;
+    let columnaHoverIdx = null;
+    let filaHoverIdx = null;
 
     function guardarEstado() {
       const payload = {
         inicioTramo,
+        cantidadColumnas,
         manualSpools: Object.fromEntries(manualSpoolsMap),
         checks: Object.fromEntries(checksMap)
       };
@@ -411,6 +497,18 @@
     const encabezadoTabla = document.getElementById("encabezadoTabla");
     const cuerpoTabla = document.getElementById("cuerpoTabla");
     const btnDescargar = document.getElementById("btnDescargar");
+    const tableWrap = document.querySelector(".table-wrap");
+    const tableCrosshair = document.getElementById("tableCrosshair");
+
+    tableWrap.addEventListener("mousemove", (event) => {
+      tableCrosshair.style.setProperty("--cross-x", `${event.clientX}px`);
+      tableCrosshair.style.setProperty("--cross-y", `${event.clientY}px`);
+      tableCrosshair.classList.add("is-visible");
+    });
+
+    tableWrap.addEventListener("mouseleave", () => {
+      tableCrosshair.classList.remove("is-visible");
+    });
 
     function claveCol(colAbs) {
       return `col-${colAbs}`;
@@ -436,7 +534,7 @@
       let baseActual = null;
       let baseOffset = 0;
 
-      for (let i = 0; i < COLS_POR_TRAMO; i++) {
+      for (let i = 0; i < COLS_POR_TRAMO(); i++) {
         const colAbs = inicioTramo + i;
         const cKey = claveCol(colAbs);
         const manualRaw = manualSpoolsMap.get(cKey) || "";
@@ -480,7 +578,7 @@
     }
 
     function actualizarGuiasVisuales() {
-      for (let colIdx = 0; colIdx < COLS_POR_TRAMO; colIdx++) {
+      for (let colIdx = 0; colIdx < COLS_POR_TRAMO(); colIdx++) {
         const colAbs = inicioTramo + colIdx;
         let completadosCol = 0;
         for (let p = 0; p < PASOS.length; p++) {
@@ -504,14 +602,17 @@
 
       filasActuales.forEach((tr, pIdx) => {
         tr.classList.toggle("is-focused-row", pIdx === filaEnfocadaIdx);
+        tr.classList.toggle("is-hovered-row", pIdx === filaHoverIdx);
 
-        for (let colIdx = 0; colIdx < COLS_POR_TRAMO; colIdx++) {
+        for (let colIdx = 0; colIdx < COLS_POR_TRAMO(); colIdx++) {
           const celda = celdasCheckMatriz[pIdx]?.[colIdx];
           if (!celda) continue;
           const esColActiva = colIdx === columnaActivaIdx;
+          const esColHover = colIdx === columnaHoverIdx;
           const esSiguientePaso = esColActiva && pIdx === siguientePasoPendienteIdx;
 
           celda.td.classList.toggle("is-active-col", esColActiva);
+          celda.td.classList.toggle("is-hovered-col", esColHover);
           celda.td.classList.toggle("is-next-step", esSiguientePaso);
           celda.td.title = esSiguientePaso
             ? `Siguiente paso en este spool: ${pIdx + 1}. ${PASOS[pIdx]}`
@@ -528,7 +629,7 @@
 
       const thChecklist = document.createElement("th");
       thChecklist.className = "th-checklist";
-      thChecklist.colSpan = COLS_POR_TRAMO + 3;
+      thChecklist.colSpan = COLS_POR_TRAMO() + 4;
       thChecklist.scope = "colgroup";
       thChecklist.textContent = "SPOOL CHECKLIST";
       encabezadoSuperior.appendChild(thChecklist);
@@ -559,6 +660,17 @@
         const th = document.createElement("th");
         th.className = "col-spool";
         th.scope = "col";
+
+        th.addEventListener("mouseenter", () => {
+          columnaHoverIdx = colIdx;
+          filaHoverIdx = null;
+          actualizarGuiasVisuales();
+        });
+
+        th.addEventListener("mouseleave", () => {
+          columnaHoverIdx = null;
+          actualizarGuiasVisuales();
+        });
 
         const inputSpool = document.createElement("input");
         inputSpool.type = "text";
@@ -596,6 +708,25 @@
         encabezadoTabla.appendChild(th);
       });
 
+      const thAdd = document.createElement("th");
+      thAdd.className = "col-spool-add";
+      thAdd.scope = "col";
+
+      const btnAdd = document.createElement("button");
+      btnAdd.type = "button";
+      btnAdd.className = "btn-add-column";
+      btnAdd.textContent = "+";
+      btnAdd.title = "Agregar otra columna";
+      btnAdd.setAttribute("aria-label", "Agregar otra columna");
+      btnAdd.addEventListener("click", () => {
+        cantidadColumnas++;
+        guardarEstado();
+        renderizarEncabezado();
+        renderizarCuerpo();
+      });
+
+      thAdd.appendChild(btnAdd);
+      encabezadoTabla.appendChild(thAdd);
     }
 
     function renderizarCuerpo() {
@@ -644,7 +775,7 @@
         let marcadosEnTramo = 0;
         const filaCeldas = [];
 
-        for (let i = 0; i < COLS_POR_TRAMO; i++) {
+        for (let i = 0; i < COLS_POR_TRAMO(); i++) {
           const colAbs = inicioTramo + i;
           const key = claveCheck(pasoIdx, colAbs);
           const isChecked = Boolean(checksMap.get(key));
@@ -673,12 +804,24 @@
             actualizarGuiasVisuales();
           });
 
+          td.addEventListener("mouseenter", () => {
+            columnaHoverIdx = i;
+            filaHoverIdx = pasoIdx;
+            actualizarGuiasVisuales();
+          });
+
+          td.addEventListener("mouseleave", () => {
+            columnaHoverIdx = null;
+            filaHoverIdx = null;
+            actualizarGuiasVisuales();
+          });
+
           td.appendChild(checkbox);
           tr.appendChild(td);
           filaCeldas.push({ td, checkbox });
         }
 
-        tr.classList.toggle("is-complete", marcadosEnTramo === COLS_POR_TRAMO);
+        tr.classList.toggle("is-complete", marcadosEnTramo === COLS_POR_TRAMO());
 
         cuerpoTabla.appendChild(tr);
         filasActuales.push(tr);
@@ -690,13 +833,13 @@
 
     function actualizarFila(tr, pasoIdx) {
       let marcados = 0;
-      for (let i = 0; i < COLS_POR_TRAMO; i++) {
+      for (let i = 0; i < COLS_POR_TRAMO(); i++) {
         const colAbs = inicioTramo + i;
         if (checksMap.get(claveCheck(pasoIdx, colAbs))) {
           marcados++;
         }
       }
-      tr.classList.toggle("is-complete", marcados === COLS_POR_TRAMO);
+      tr.classList.toggle("is-complete", marcados === COLS_POR_TRAMO());
     }
 
     btnDescargar.addEventListener("click", () => {
