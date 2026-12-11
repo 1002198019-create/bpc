@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulario - Pasos por Spool</title>
+  <style>
+    :root {
+      --bg: #f4f4f6;
+      --surface: #ffffff;
+      --border: #d4d4d8;
+      --text: #09090b;
+      --muted: #52525b;
+      --suggested-text: #9ca3af;
+      --row-hover: #eef2ff;
+      --checked-bg: #f0fdf4;
+      --accent: #09090b;
+      --radius: 8px;
+
+      /* Colores intensos de apoyo visual */
+      --iso-bg: #dbeafe;
+      --iso-row-tint: #eff6ff;
+      --iso-border: #3b82f6;
+      --iso-text: #1e3a8a;
+
+      --spool-bg: #fef3c7;
+      --spool-row-tint: #fffbeb;
+      --spool-border: #f59e0b;
+      --spool-text: #92400e;
+
+      --active-col-bg: #e0f2fe;
+      --active-col-border: #0284c7;
+      --next-step-bg: #fde047;
+      --next-step-ring: #ca8a04;
+      --col-done-bg: #bbf7d0;
+      --col-done-border: #16a34a;
+      --col-done-text: #14532d;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(9, 9, 11, 0.05);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid #a1a1aa;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #e4e4e7;
+      border-color: #71717a;
+    }
+
+    .table-wrap {
+      border: 1px solid #a1a1aa;
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 940px;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 7px 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #27272a;
+      text-align: left;
+      background: #e4e4e7;
+      border-bottom: 2px solid #a1a1aa;
+      vertical-align: bottom;
+      letter-spacing: 0.03em;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    thead tr.top-banner th {
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #09090b;
+      background: #d4d4d8;
+      border-bottom: 1px solid #a1a1aa;
+      vertical-align: middle;
+      letter-spacing: 0.05em;
+    }
+
+    thead th.th-checklist {
+      text-align: center;
+    }
+
+    thead th.col-group,
+    tbody td.col-group {
+      width: 36px;
+      text-align: center;
+      padding: 4px;
+      border-left: 2px solid var(--border);
+      border-right: 2px solid var(--border);
+    }
+
+    tbody td.col-group.group-iso-cell {
+      background: var(--iso-bg);
+      border-color: var(--iso-border);
+    }
+
+    tbody td.col-group.group-spool-cell {
+      background: var(--spool-bg);
+      border-color: var(--spool-border);
+    }
+
+    .vertical-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .group-iso-cell .vertical-text {
+      color: var(--iso-text);
+    }
+
+    .group-spool-cell .vertical-text {
+      color: var(--spool-text);
+    }
+
+    thead th.col-num,
+    tbody td.col-num {
+      width: 58px;
+      text-align: center;
+      color: #27272a;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th.col-step,
+    tbody td.col-step {
+      min-width: 240px;
+      padding-left: 10px;
+      padding-right: 12px;
+    }
+
+    /* Colores intensos por bloque: ISOMÉTRICO (1-3) y SPOOL (4-11) */
+    tbody tr.group-iso td.col-num,
+    tbody tr.group-iso td.col-step {
+      background: var(--iso-row-tint);
+    }
+
+    tbody tr.group-spool td.col-num,
+    tbody tr.group-spool td.col-step {
+      background: var(--spool-row-tint);
+    }
+
+    tbody tr.group-spool-start td {
+      border-top: 2px solid var(--spool-border);
+    }
+
+    thead th.col-spool {
+      width: 68px;
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    thead th.col-spool.is-active-col {
+      background: var(--active-col-bg);
+      box-shadow: inset 0 -3px 0 var(--active-col-border);
+    }
+
+    thead th.col-spool.is-col-done {
+      background: var(--col-done-bg);
+      box-shadow: inset 0 -3px 0 var(--col-done-border);
+    }
+
+    tbody td.col-check {
+      width: 68px;
+      text-align: center;
+      padding: 8px 4px;
+      border-left: 1px solid rgba(212, 212, 216, 0.65);
+      border-right: 1px solid rgba(212, 212, 216, 0.65);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    tbody td.col-check.is-active-col {
+      background: var(--active-col-bg);
+      border-left-color: #7dd3fc;
+      border-right-color: #7dd3fc;
+    }
+
+    tbody td.col-check.is-next-step {
+      background: var(--next-step-bg);
+      box-shadow: inset 0 0 0 2.5px var(--next-step-ring);
+      border-radius: 6px;
+    }
+
+    .spool-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid #9ca3af;
+      border-radius: 6px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    thead th.col-spool.is-col-done .spool-input:not(:focus) {
+      color: var(--col-done-text);
+      border-color: var(--col-done-border);
+      background: #dcfce7;
+    }
+
+    .spool-input.is-suggested {
+      color: var(--suggested-text);
+      font-weight: 500;
+      background: #f9fafb;
+      border-style: dashed;
+      border-color: #cbd5e1;
+    }
+
+    .spool-input::placeholder {
+      color: #9ca3af;
+      font-weight: 400;
+    }
+
+    .spool-input:focus {
+      color: var(--text);
+      border-style: solid;
+      border-width: 2px;
+      border-color: var(--active-col-border);
+      background: var(--surface);
+    }
+
+    tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:not(:last-child) td {
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover td:not(.is-active-col):not(.is-next-step):not(.col-group) {
+      background: var(--row-hover);
+    }
+
+    tbody tr.is-focused-row td.col-step,
+    tbody tr.is-focused-row td.col-num {
+      background: #bae6fd;
+      color: #0c4a6e;
+      font-weight: 700;
+    }
+
+    tbody tr.is-complete td.col-step {
+      color: #15803d;
+      background: var(--checked-bg);
+    }
+
+    tbody td {
+      padding: 9px 6px;
+      font-size: 13.5px;
+      line-height: 1.35;
+      vertical-align: middle;
+    }
+
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: #0284c7;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    tbody td.is-next-step input[type="checkbox"] {
+      accent-color: #ca8a04;
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="header">
+      <h1 class="title">Pasos a seguir</h1>
+      <button id="btnDescargar" class="btn" type="button">Descargar</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="encabezadoSuperior" class="top-banner"></tr>
+          <tr id="encabezadoTabla"></tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "formulario_pasos_spool_v4";
+
+    const PASOS = [
+      "Verificar número de isométrico",
+      "Colocar código de barras y sello en ISO",
+      "Número de spool en isométrico",
+      "Identificar spool con resaltado amarillo",
+      "Identificar materiales con resaltado amarillo",
+      "Identificar corte de tubo y soldadura con resaltado en amarillo",
+      "Ajustar qty en los materiales",
+      "Nota de orientación de la costura del tubo",
+      "Pad de refuerzo",
+      "Nota de la brida",
+      "Nota FFW"
+    ];
+
+    const COLS_POR_TRAMO = 10;
+
+    function cargarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    const guardado = cargarEstado();
+    let inicioTramo = guardado && Number.isInteger(guardado.inicioTramo) && guardado.inicioTramo >= 1
+      ? guardado.inicioTramo
+      : 1;
+
+    const manualSpoolsMap = new Map(Object.entries(guardado?.manualSpools || {}));
+    const checksMap = new Map(Object.entries(guardado?.checks || {}));
+
+    let spoolInputsActuales = [];
+    let spoolHeadersActuales = [];
+    let filasActuales = [];
+    let celdasCheckMatriz = [];
+    let columnaActivaIdx = 0;
+    let filaEnfocadaIdx = null;
+
+    function guardarEstado() {
+      const payload = {
+        inicioTramo,
+        manualSpools: Object.fromEntries(manualSpoolsMap),
+        checks: Object.fromEntries(checksMap)
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignora errores de almacenamiento
+      }
+    }
+
+    const encabezadoSuperior = document.getElementById("encabezadoSuperior");
+    const encabezadoTabla = document.getElementById("encabezadoTabla");
+    const cuerpoTabla = document.getElementById("cuerpoTabla");
+    const btnDescargar = document.getElementById("btnDescargar");
+
+    function claveCol(colAbs) {
+      return `col-${colAbs}`;
+    }
+
+    function claveCheck(pasoIdx, colAbs) {
+      return `${pasoIdx}-${colAbs}`;
+    }
+
+    function sumarConsecutivo(baseStr, offset) {
+      const limpio = String(baseStr || "").trim();
+      if (!/^\d+$/.test(limpio)) return "";
+      const siguiente = Number(limpio) + offset;
+      if (!Number.isSafeInteger(siguiente)) return "";
+      const strSig = String(siguiente);
+      return limpio.length > strSig.length && limpio.startsWith("0")
+        ? strSig.padStart(limpio.length, "0")
+        : strSig;
+    }
+
+    function resolverValoresTramo() {
+      const cols = [];
+      let baseActual = null;
+      let baseOffset = 0;
+
+      for (let i = 0; i < COLS_POR_TRAMO; i++) {
+        const colAbs = inicioTramo + i;
+        const cKey = claveCol(colAbs);
+        const manualRaw = manualSpoolsMap.get(cKey) || "";
+        const manualTrim = manualRaw.trim();
+
+        if (manualTrim !== "") {
+          cols.push({ colAbs, cKey, valor: manualRaw, sugerido: false });
+          if (/^\d+$/.test(manualTrim)) {
+            baseActual = manualTrim;
+            baseOffset = 0;
+          } else {
+            baseActual = null;
+          }
+        } else if (baseActual !== null) {
+          baseOffset += 1;
+          const sug = sumarConsecutivo(baseActual, baseOffset);
+          cols.push({ colAbs, cKey, valor: sug, sugerido: sug !== "" });
+        } else {
+          cols.push({ colAbs, cKey, valor: "", sugerido: false });
+        }
+      }
+
+      return cols;
+    }
+
+    function sincronizarInputsTramo(exceptoInput = null) {
+      const resueltos = resolverValoresTramo();
+      resueltos.forEach((colInfo, idx) => {
+        const inp = spoolInputsActuales[idx];
+        if (!inp) return;
+
+        if (inp !== exceptoInput && inp.value !== colInfo.valor) {
+          inp.value = colInfo.valor;
+        }
+
+        inp.classList.toggle("is-suggested", colInfo.sugerido);
+        inp.title = colInfo.sugerido
+          ? "Sugerencia consecutiva (escribe para fijar o cambiar)"
+          : "Número de spool";
+      });
+    }
+
+    function actualizarGuiasVisuales() {
+      for (let colIdx = 0; colIdx < COLS_POR_TRAMO; colIdx++) {
+        const colAbs = inicioTramo + colIdx;
+        let completadosCol = 0;
+        for (let p = 0; p < PASOS.length; p++) {
+          if (checksMap.get(claveCheck(p, colAbs))) completadosCol++;
+        }
+        const th = spoolHeadersActuales[colIdx];
+        if (th) {
+          th.classList.toggle("is-col-done", completadosCol === PASOS.length);
+          th.classList.toggle("is-active-col", colIdx === columnaActivaIdx);
+        }
+      }
+
+      let siguientePasoPendienteIdx = -1;
+      const colAbsActiva = inicioTramo + columnaActivaIdx;
+      for (let p = 0; p < PASOS.length; p++) {
+        if (!checksMap.get(claveCheck(p, colAbsActiva))) {
+          siguientePasoPendienteIdx = p;
+          break;
+        }
+      }
+
+      filasActuales.forEach((tr, pIdx) => {
+        tr.classList.toggle("is-focused-row", pIdx === filaEnfocadaIdx);
+
+        for (let colIdx = 0; colIdx < COLS_POR_TRAMO; colIdx++) {
+          const celda = celdasCheckMatriz[pIdx]?.[colIdx];
+          if (!celda) continue;
+          const esColActiva = colIdx === columnaActivaIdx;
+          const esSiguientePaso = esColActiva && pIdx === siguientePasoPendienteIdx;
+
+          celda.td.classList.toggle("is-active-col", esColActiva);
+          celda.td.classList.toggle("is-next-step", esSiguientePaso);
+          celda.td.title = esSiguientePaso
+            ? `Siguiente paso en este spool: ${pIdx + 1}. ${PASOS[pIdx]}`
+            : "";
+        }
+      });
+    }
+
+    function renderizarEncabezado() {
+      encabezadoSuperior.innerHTML = "";
+      encabezadoTabla.innerHTML = "";
+      spoolInputsActuales = [];
+      spoolHeadersActuales = [];
+
+      const thChecklist = document.createElement("th");
+      thChecklist.className = "th-checklist";
+      thChecklist.colSpan = COLS_POR_TRAMO + 3;
+      thChecklist.scope = "colgroup";
+      thChecklist.textContent = "SPOOL CHECKLIST";
+      encabezadoSuperior.appendChild(thChecklist);
+
+      // Fila principal de columnas
+      const thGroup = document.createElement("th");
+      thGroup.className = "col-group";
+      thGroup.scope = "col";
+      thGroup.textContent = "DOC";
+      thGroup.setAttribute("aria-label", "DOC");
+      encabezadoTabla.appendChild(thGroup);
+
+      const thNum = document.createElement("th");
+      thNum.className = "col-num";
+      thNum.scope = "col";
+      thNum.textContent = "ÍTEM";
+      encabezadoTabla.appendChild(thNum);
+
+      const thStep = document.createElement("th");
+      thStep.className = "col-step";
+      thStep.scope = "col";
+      thStep.textContent = "DESCRIPCIÓN DEL PASO";
+      encabezadoTabla.appendChild(thStep);
+
+      const resueltos = resolverValoresTramo();
+
+      resueltos.forEach((colInfo, colIdx) => {
+        const th = document.createElement("th");
+        th.className = "col-spool";
+        th.scope = "col";
+
+        const inputSpool = document.createElement("input");
+        inputSpool.type = "text";
+        inputSpool.className = "spool-input" + (colInfo.sugerido ? " is-suggested" : "");
+        inputSpool.placeholder = `Spool ${colInfo.colAbs}`;
+        inputSpool.value = colInfo.valor;
+        inputSpool.title = colInfo.sugerido
+          ? "Sugerencia consecutiva (escribe para fijar o cambiar)"
+          : "Número de spool";
+        inputSpool.setAttribute("aria-label", `Número de spool columna ${colInfo.colAbs}`);
+        inputSpool.autocomplete = "off";
+
+        inputSpool.addEventListener("focus", () => {
+          columnaActivaIdx = colIdx;
+          filaEnfocadaIdx = null;
+          actualizarGuiasVisuales();
+        });
+
+        inputSpool.addEventListener("input", () => {
+          columnaActivaIdx = colIdx;
+          const val = inputSpool.value.trim();
+          if (val === "") {
+            manualSpoolsMap.delete(colInfo.cKey);
+          } else {
+            manualSpoolsMap.set(colInfo.cKey, inputSpool.value);
+          }
+          guardarEstado();
+          sincronizarInputsTramo(inputSpool);
+          actualizarGuiasVisuales();
+        });
+
+        spoolInputsActuales.push(inputSpool);
+        spoolHeadersActuales.push(th);
+        th.appendChild(inputSpool);
+        encabezadoTabla.appendChild(th);
+      });
+
+    }
+
+    function renderizarCuerpo() {
+      cuerpoTabla.innerHTML = "";
+      filasActuales = [];
+      celdasCheckMatriz = [];
+
+      PASOS.forEach((texto, pasoIdx) => {
+        const pasoNum = pasoIdx + 1;
+        const tr = document.createElement("tr");
+        tr.classList.add(pasoNum <= 3 ? "group-iso" : "group-spool");
+        if (pasoNum === 4) {
+          tr.classList.add("group-spool-start");
+        }
+
+        if (pasoNum === 1) {
+          const tdIsoGroup = document.createElement("td");
+          tdIsoGroup.className = "col-group group-iso-cell";
+          tdIsoGroup.rowSpan = 3;
+          const spanIso = document.createElement("span");
+          spanIso.className = "vertical-text";
+          spanIso.textContent = "ISOMÉTRICO";
+          tdIsoGroup.appendChild(spanIso);
+          tr.appendChild(tdIsoGroup);
+        } else if (pasoNum === 4) {
+          const tdSpoolGroup = document.createElement("td");
+          tdSpoolGroup.className = "col-group group-spool-cell";
+          tdSpoolGroup.rowSpan = PASOS.length - 3;
+          const spanSpool = document.createElement("span");
+          spanSpool.className = "vertical-text";
+          spanSpool.textContent = "SPOOL";
+          tdSpoolGroup.appendChild(spanSpool);
+          tr.appendChild(tdSpoolGroup);
+        }
+
+        const tdNum = document.createElement("td");
+        tdNum.className = "col-num";
+        tdNum.textContent = pasoNum;
+        tr.appendChild(tdNum);
+
+        const tdStep = document.createElement("td");
+        tdStep.className = "col-step";
+        tdStep.textContent = texto;
+        tr.appendChild(tdStep);
+
+        let marcadosEnTramo = 0;
+        const filaCeldas = [];
+
+        for (let i = 0; i < COLS_POR_TRAMO; i++) {
+          const colAbs = inicioTramo + i;
+          const key = claveCheck(pasoIdx, colAbs);
+          const isChecked = Boolean(checksMap.get(key));
+          if (isChecked) marcadosEnTramo++;
+
+          const td = document.createElement("td");
+          td.className = "col-check";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = isChecked;
+          checkbox.setAttribute("aria-label", `${texto} - Columna ${colAbs}`);
+
+          checkbox.addEventListener("focus", () => {
+            columnaActivaIdx = i;
+            filaEnfocadaIdx = pasoIdx;
+            actualizarGuiasVisuales();
+          });
+
+          checkbox.addEventListener("change", () => {
+            columnaActivaIdx = i;
+            filaEnfocadaIdx = pasoIdx;
+            checksMap.set(key, checkbox.checked);
+            guardarEstado();
+            actualizarFila(tr, pasoIdx);
+            actualizarGuiasVisuales();
+          });
+
+          td.appendChild(checkbox);
+          tr.appendChild(td);
+          filaCeldas.push({ td, checkbox });
+        }
+
+        tr.classList.toggle("is-complete", marcadosEnTramo === COLS_POR_TRAMO);
+
+        cuerpoTabla.appendChild(tr);
+        filasActuales.push(tr);
+        celdasCheckMatriz.push(filaCeldas);
+      });
+
+      actualizarGuiasVisuales();
+    }
+
+    function actualizarFila(tr, pasoIdx) {
+      let marcados = 0;
+      for (let i = 0; i < COLS_POR_TRAMO; i++) {
+        const colAbs = inicioTramo + i;
+        if (checksMap.get(claveCheck(pasoIdx, colAbs))) {
+          marcados++;
+        }
+      }
+      tr.classList.toggle("is-complete", marcados === COLS_POR_TRAMO);
+    }
+
+    btnDescargar.addEventListener("click", () => {
+      const columnas = resolverValoresTramo();
+      const filas = [
+        ["DOC", "ÍTEM", "DESCRIPCIÓN DEL PASO", ...columnas.map(col => col.valor || `Spool ${col.colAbs}`)],
+        ...PASOS.map((texto, pasoIdx) => [
+          pasoIdx < 3 ? "ISOMÉTRICO" : "SPOOL",
+          pasoIdx + 1,
+          texto,
+          ...columnas.map(col => checksMap.get(claveCheck(pasoIdx, col.colAbs)) ? "X" : "")
+        ])
+      ];
+      const csv = filas
+        .map(fila => fila.map(valor => `"${String(valor).replace(/"/g, '""')}"`).join(";"))
+        .join("\r\n");
+      const archivo = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(archivo);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = "spool-checklist.csv";
+      enlace.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    });
+
+    guardarEstado();
+    renderizarEncabezado();
+    renderizarCuerpo();
+  </script>
+</body>
+</html>

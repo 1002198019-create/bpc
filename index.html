@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redondeo</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #18181b;
+      --accent-hover: #27272a;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-add {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-add:hover {
+      background: var(--bg);
+      border-color: #d4d4d8;
+    }
+
+    .inputs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .op-sep {
+      align-self: center;
+      height: 24px;
+      padding: 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .op-sep:hover,
+    .op-sep:focus {
+      border-color: var(--text);
+      background: var(--surface);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--text);
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 100%;
+      padding: 0 38px 0 12px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: none;
+    }
+
+    .input-wrap input::placeholder {
+      color: #a1a1aa;
+    }
+
+    .btn-paste {
+      position: absolute;
+      right: 4px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-paste:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .btn-paste.pasted {
+      color: #16a34a;
+    }
+
+    .btn-remove {
+      width: 34px;
+      height: 40px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-remove:hover {
+      color: var(--text);
+      border-color: #d4d4d8;
+    }
+
+    .hint {
+      margin-top: 8px;
+      min-height: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .output {
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .value {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .subtotal {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-copy {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ffffff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-copy:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-copy:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="header">
+      <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
+      <button id="btnAgregar" class="btn-add" type="button" tabindex="-1" title="Agregar campo" aria-label="Agregar campo">+</button>
+    </div>
+
+    <div id="listaCampos" class="inputs-list">
+      <div class="row">
+        <div class="input-wrap">
+          <input type="text" placeholder="Valor o expresión" autocomplete="off" autofocus />
+        </div>
+      </div>
+    </div>
+
+    <div id="aviso" class="hint" aria-live="polite"></div>
+
+    <div class="output">
+      <div>
+        <div class="value" id="resultado">—</div>
+        <div class="subtotal" id="detalleOperacion">Total: —</div>
+      </div>
+      <button id="btnCopiar" class="btn-copy" type="button" tabindex="-1" disabled>Copiar</button>
+    </div>
+  </main>
+
+  <script>
+    const ICONO_PEGAR = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    `;
+
+    const ICONO_CHECK = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+
+    // En este formato visual, los puntos (.) son siempre separadores de miles y la coma (,) es decimal.
+    function limpiarParaEvaluar(expresion) {
+      return expresion
+        .replace(/\s+/g, "")
+        .replace(/\./g, "")
+        .replace(/,/g, ".");
+    }
+
+    function formatearBloqueEntero(digitos) {
+      if (!digitos) return "";
+      return digitos.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function formatearEnVivo(texto) {
+      if (!texto) return "";
+
+      // Normaliza sin puntos para recalcular miles desde cero y evitar puntos residuales al borrar/editar
+      const sinPuntos = texto.replace(/\./g, "");
+      let resultado = "";
+      let i = 0;
+
+      while (i < sinPuntos.length) {
+        const ch = sinPuntos[i];
+
+        if (/\d/.test(ch)) {
+          let bloqueEntero = "";
+          while (i < sinPuntos.length && /\d/.test(sinPuntos[i])) {
+            bloqueEntero += sinPuntos[i];
+            i++;
+          }
+
+          let parteDecimal = "";
+          if (i < sinPuntos.length && sinPuntos[i] === ",") {
+            parteDecimal = ",";
+            i++;
+            while (i < sinPuntos.length && /\d/.test(sinPuntos[i])) {
+              parteDecimal += sinPuntos[i];
+              i++;
+            }
+          }
+
+          resultado += formatearBloqueEntero(bloqueEntero) + parteDecimal;
+        } else {
+          resultado += ch;
+          i++;
+        }
+      }
+
+      return resultado;
+    }
+
+    function aplicarFormatoConCursor(input) {
+      const antes = input.value;
+      const posAntes = input.selectionStart ?? antes.length;
+
+      const significativosIzq = antes
+        .slice(0, posAntes)
+        .replace(/\./g, "")
+        .length;
+
+      const despues = formatearEnVivo(antes);
+      if (despues === antes) return;
+
+      input.value = despues;
+
+      let nuevaPos = 0;
+      let contados = 0;
+      while (nuevaPos < despues.length && contados < significativosIzq) {
+        if (despues[nuevaPos] !== ".") {
+          contados++;
+        }
+        nuevaPos++;
+      }
+
+      if (document.activeElement === input) {
+        input.setSelectionRange(nuevaPos, nuevaPos);
+      }
+    }
+
+    function evaluarOperacion(expresion) {
+      if (!expresion || !expresion.trim()) return null;
+
+      const limpia = limpiarParaEvaluar(expresion);
+      if (!/^[0-9+\-*/().]+$/.test(limpia)) return null;
+      if (/[+\-*/.(]$/.test(limpia)) return null;
+
+      try {
+        const total = Function(`"use strict"; return (${limpia});`)();
+        if (typeof total !== "number" || !Number.isFinite(total)) return null;
+        return total;
+      } catch {
+        return null;
+      }
+    }
+
+    function aplicarSigno(acumulado, signo, valor) {
+      switch (signo) {
+        case "-": return acumulado - valor;
+        case "*": return acumulado * valor;
+        case "/": return valor === 0 ? NaN : acumulado / valor;
+        case "+":
+        default: return acumulado + valor;
+      }
+    }
+
+    function redondearEspecial(num) {
+      const escalado = Math.round((num / 1000) * 10) / 10;
+      return escalado.toFixed(1).replace(".", ",");
+    }
+
+    const listaCampos = document.getElementById("listaCampos");
+    const btnAgregar = document.getElementById("btnAgregar");
+    const aviso = document.getElementById("aviso");
+    const salida = document.getElementById("resultado");
+    const detalle = document.getElementById("detalleOperacion");
+    const btnCopiar = document.getElementById("btnCopiar");
+
+    let ultimoRedondeo = null;
+    let timerCopiado = null;
+    let timerAviso = null;
+
+    function mostrarAviso(texto) {
+      aviso.textContent = texto;
+      clearTimeout(timerAviso);
+      timerAviso = setTimeout(() => {
+        aviso.textContent = "";
+      }, 2200);
+    }
+
+    function actualizarTiempoReal() {
+      const hijos = Array.from(listaCampos.children);
+      let acumulado = null;
+      let signoPendiente = "+";
+
+      for (const el of hijos) {
+        if (el.matches("select.op-sep")) {
+          signoPendiente = el.value;
+        } else if (el.matches(".row")) {
+          const inp = el.querySelector("input");
+          const val = evaluarOperacion(inp ? inp.value : "");
+          if (val !== null) {
+            acumulado = acumulado === null ? val : aplicarSigno(acumulado, signoPendiente, val);
+            signoPendiente = "+";
+          }
+        }
+      }
+
+      if (acumulado === null || !Number.isFinite(acumulado)) {
+        ultimoRedondeo = null;
+        salida.textContent = "—";
+        detalle.textContent = "Total: —";
+        btnCopiar.disabled = true;
+        return;
+      }
+
+      ultimoRedondeo = redondearEspecial(acumulado);
+      salida.textContent = ultimoRedondeo;
+      detalle.textContent = `Total: ${acumulado.toLocaleString("es-CO")}`;
+      btnCopiar.disabled = false;
+    }
+
+    function crearSelectorOperacion() {
+      const select = document.createElement("select");
+      select.className = "op-sep";
+      select.tabIndex = -1;
+      select.title = "Cambiar operación";
+      select.setAttribute("aria-label", "Cambiar operación");
+      select.innerHTML = `
+        <option value="+" selected>+</option>
+        <option value="-">−</option>
+        <option value="*">×</option>
+        <option value="/">÷</option>
+      `;
+      select.addEventListener("change", actualizarTiempoReal);
+      return select;
+    }
+
+    async function pegarEnInput(input, btnPegar) {
+      input.focus();
+      try {
+        const texto = await navigator.clipboard.readText();
+        if (!texto) {
+          mostrarAviso("El portapapeles está vacío");
+          return;
+        }
+        input.value = formatearEnVivo(texto.trim());
+        actualizarTiempoReal();
+
+        btnPegar.innerHTML = ICONO_CHECK;
+        btnPegar.classList.add("pasted");
+        setTimeout(() => {
+          btnPegar.innerHTML = ICONO_PEGAR;
+          btnPegar.classList.remove("pasted");
+        }, 1000);
+      } catch {
+        mostrarAviso("Usa Ctrl+V (o Cmd+V) para pegar aquí");
+      }
+    }
+
+    function vincularEventosFila(row, puedeEliminar) {
+      const wrap = row.querySelector(".input-wrap");
+      const input = wrap.querySelector("input");
+
+      const btnPegar = document.createElement("button");
+      btnPegar.type = "button";
+      btnPegar.className = "btn-paste";
+      btnPegar.tabIndex = -1;
+      btnPegar.title = "Pegar desde el portapapeles";
+      btnPegar.setAttribute("aria-label", "Pegar desde el portapapeles");
+      btnPegar.innerHTML = ICONO_PEGAR;
+      btnPegar.addEventListener("click", () => pegarEnInput(input, btnPegar));
+      wrap.appendChild(btnPegar);
+
+      input.addEventListener("input", () => {
+        aplicarFormatoConCursor(input);
+        actualizarTiempoReal();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && ultimoRedondeo) {
+          e.preventDefault();
+          copiarResultado();
+        }
+      });
+
+      if (puedeEliminar) {
+        const btnQuitar = document.createElement("button");
+        btnQuitar.type = "button";
+        btnQuitar.className = "btn-remove";
+        btnQuitar.tabIndex = -1;
+        btnQuitar.title = "Quitar campo";
+        btnQuitar.setAttribute("aria-label", "Quitar campo");
+        btnQuitar.textContent = "×";
+        btnQuitar.addEventListener("click", () => {
+          const prev = row.previousElementSibling;
+          const next = row.nextElementSibling;
+          if (prev && prev.matches("select.op-sep")) {
+            prev.remove();
+          } else if (next && next.matches("select.op-sep")) {
+            next.remove();
+          }
+          row.remove();
+          actualizarTiempoReal();
+        });
+        row.appendChild(btnQuitar);
+      }
+    }
+
+    function agregarCampo() {
+      if (listaCampos.querySelectorAll(".row").length > 0) {
+        listaCampos.appendChild(crearSelectorOperacion());
+      }
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const wrap = document.createElement("div");
+      wrap.className = "input-wrap";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "Otro valor";
+      input.autocomplete = "off";
+
+      wrap.appendChild(input);
+      row.appendChild(wrap);
+      listaCampos.appendChild(row);
+      vincularEventosFila(row, true);
+      input.focus();
+    }
+
+    async function copiarResultado() {
+      if (!ultimoRedondeo) return;
+
+      try {
+        await navigator.clipboard.writeText(ultimoRedondeo);
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = ultimoRedondeo;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+
+      btnCopiar.textContent = "Copiado";
+      clearTimeout(timerCopiado);
+      timerCopiado = setTimeout(() => {
+        btnCopiar.textContent = "Copiar";
+      }, 1400);
+    }
+
+    listaCampos.querySelectorAll(".row").forEach((row) => {
+      vincularEventosFila(row, false);
+    });
+
+    btnAgregar.addEventListener("click", agregarCampo);
+    btnCopiar.addEventListener("click", copiarResultado);
+  </script>
+</body>
+</html>
