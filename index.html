@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Redondeo</title>
+  <title>Calculadora y formulario</title>
   <style>
     :root {
-      --bg: #fafafa;
+      --bg: #eff6ff;
       --surface: #ffffff;
-      --border: #e4e4e7;
-      --text: #18181b;
-      --muted: #71717a;
-      --accent: #18181b;
-      --accent-hover: #27272a;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
       --radius: 8px;
     }
 
@@ -24,12 +24,20 @@
       margin: 0;
       min-height: 100dvh;
       display: grid;
-      place-items: center;
-      padding: 24px;
+      place-items: start center;
+      padding: 20px;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.75fr) minmax(0, 2fr);
+      align-items: start;
+      gap: 20px;
+      width: min(1600px, 100%);
     }
 
     .panel {
@@ -37,43 +45,61 @@
       max-width: 410px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 12px;
       padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .workspace > .panel {
+      max-width: none;
+      padding: 24px;
+      border-radius: 14px;
+    }
+
+    .form-frame {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: calc(100dvh - 40px);
+      min-height: 720px;
+      border: 0;
+      background: transparent;
     }
 
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .label {
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--muted);
-      letter-spacing: 0.01em;
+      line-height: 1.4;
     }
 
     .btn-add {
-      width: 28px;
-      height: 28px;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       display: grid;
       place-items: center;
-      font-size: 16px;
+      font-size: 18px;
       line-height: 1;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      color: #ffffff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 7px;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease;
     }
 
     .btn-add:hover {
-      background: var(--bg);
-      border-color: #d4d4d8;
+      background: var(--accent-hover);
     }
 
     .inputs-list {
@@ -88,7 +114,7 @@
       padding: 0 8px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--muted);
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -99,7 +125,7 @@
 
     .op-sep:hover,
     .op-sep:focus {
-      border-color: var(--text);
+      border-color: var(--accent);
       background: var(--surface);
     }
 
@@ -114,21 +140,22 @@
       flex: 1;
       display: flex;
       align-items: center;
-      height: 40px;
+      height: 42px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .input-wrap:focus-within {
-      border-color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
 
     .input-wrap input {
       width: 100%;
       height: 100%;
-      padding: 0 38px 0 12px;
+      padding: 0 68px 0 12px;
       font-size: 15px;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -138,7 +165,7 @@
     }
 
     .input-wrap input::placeholder {
-      color: #a1a1aa;
+      color: #94a3b8;
     }
 
     .btn-paste {
@@ -158,8 +185,35 @@
     }
 
     .btn-paste:hover {
-      color: var(--text);
-      background: var(--bg);
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .btn-clear {
+      position: absolute;
+      right: 36px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-clear[hidden] {
+      display: none;
+    }
+
+    .btn-clear:hover {
+      color: var(--accent);
+      background: #eff6ff;
     }
 
     .btn-paste.pasted {
@@ -167,8 +221,9 @@
     }
 
     .btn-remove {
+      flex: 0 0 34px;
       width: 34px;
-      height: 40px;
+      height: 42px;
       padding: 0;
       display: grid;
       place-items: center;
@@ -182,8 +237,8 @@
     }
 
     .btn-remove:hover {
-      color: var(--text);
-      border-color: #d4d4d8;
+      color: #b42318;
+      border-color: #fca5a5;
     }
 
     .hint {
@@ -195,12 +250,15 @@
 
     .output {
       margin-top: 10px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      color: var(--text);
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
     }
 
     .value {
@@ -209,6 +267,7 @@
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
+      color: var(--accent);
     }
 
     .subtotal {
@@ -219,53 +278,86 @@
     }
 
     .btn-copy {
+      flex: 0 0 auto;
       height: 34px;
       padding: 0 12px;
       font-size: 13px;
       font-weight: 500;
-      color: #ffffff;
-      background: var(--accent);
-      border: 0;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
       border-radius: 6px;
       cursor: pointer;
       transition: background-color 0.15s ease, opacity 0.15s ease;
     }
 
     .btn-copy:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: #dbeafe;
     }
 
     .btn-copy:disabled {
-      opacity: 0.35;
+      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .btn-add:focus-visible,
+    .btn-copy:focus-visible,
+    .btn-remove:focus-visible,
+    .btn-paste:focus-visible,
+    .btn-clear:focus-visible {
+      outline: 2px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 12px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .form-frame {
+        height: 850px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="panel">
-    <div class="header">
-      <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
-      <button id="btnAgregar" class="btn-add" type="button" tabindex="-1" title="Agregar campo" aria-label="Agregar campo">+</button>
-    </div>
+  <div class="workspace">
+    <main class="panel">
+      <div class="header">
+        <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
+        <button id="btnAgregar" class="btn-add" type="button" tabindex="-1" title="Agregar campo" aria-label="Agregar campo">+</button>
+      </div>
 
-    <div id="listaCampos" class="inputs-list">
-      <div class="row">
-        <div class="input-wrap">
-          <input type="text" placeholder="Valor o expresión" autocomplete="off" autofocus />
+      <div id="listaCampos" class="inputs-list">
+        <div class="row">
+          <div class="input-wrap">
+            <input type="text" placeholder="Valor o expresión" autocomplete="off" autofocus />
+          </div>
         </div>
       </div>
-    </div>
 
-    <div id="aviso" class="hint" aria-live="polite"></div>
+      <div id="aviso" class="hint" aria-live="polite"></div>
 
-    <div class="output">
-      <div>
-        <div class="value" id="resultado">—</div>
-        <div class="subtotal" id="detalleOperacion">Total: —</div>
+      <div class="output">
+        <div>
+          <div class="value" id="resultado">—</div>
+          <div class="subtotal" id="detalleOperacion">Total: —</div>
+        </div>
+        <button id="btnCopiar" class="btn-copy" type="button" tabindex="-1" disabled>Copiar</button>
       </div>
-      <button id="btnCopiar" class="btn-copy" type="button" tabindex="-1" disabled>Copiar</button>
-    </div>
-  </main>
+    </main>
+    <iframe class="form-frame" src="formulario.html?embedded=1" title="Formulario de pasos por spool"></iframe>
+  </div>
 
   <script>
     const ICONO_PEGAR = `
@@ -467,6 +559,8 @@
           return;
         }
         input.value = formatearEnVivo(texto.trim());
+        const btnLimpiar = input.parentElement.querySelector(".btn-clear");
+        btnLimpiar.hidden = !input.value;
         actualizarTiempoReal();
 
         btnPegar.innerHTML = ICONO_CHECK;
@@ -494,8 +588,25 @@
       btnPegar.addEventListener("click", () => pegarEnInput(input, btnPegar));
       wrap.appendChild(btnPegar);
 
+      const btnLimpiar = document.createElement("button");
+      btnLimpiar.type = "button";
+      btnLimpiar.className = "btn-clear";
+      btnLimpiar.tabIndex = -1;
+      btnLimpiar.title = "Limpiar campo";
+      btnLimpiar.setAttribute("aria-label", "Limpiar campo");
+      btnLimpiar.textContent = "×";
+      btnLimpiar.hidden = !input.value;
+      btnLimpiar.addEventListener("click", () => {
+        input.value = "";
+        btnLimpiar.hidden = true;
+        actualizarTiempoReal();
+        input.focus();
+      });
+      wrap.appendChild(btnLimpiar);
+
       input.addEventListener("input", () => {
         aplicarFormatoConCursor(input);
+        btnLimpiar.hidden = !input.value;
         actualizarTiempoReal();
       });
 
