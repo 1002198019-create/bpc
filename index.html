@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calculadora y formulario</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #eff6ff;
@@ -136,6 +139,32 @@
     }
 
     .btn-show-calculator[hidden] {
+      display: none;
+    }
+
+    .btn-install-app {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9;
+      min-height: 40px;
+      padding: 0 14px;
+      color: #ffffff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      border: 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+    }
+
+    .btn-install-app:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-install-app[hidden] {
       display: none;
     }
 
@@ -434,6 +463,8 @@
     <iframe class="form-frame" src="formulario.html?embedded=1" title="Formulario de pasos por spool"></iframe>
   </div>
 
+  <button id="btnInstalarApp" class="btn-install-app" type="button" hidden>Instalar app</button>
+
   <main id="calculatorWindow" class="panel calculator-window">
       <div id="calculatorHeader" class="header calculator-header">
         <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
@@ -608,12 +639,41 @@
     const btnCerrarCalculadora = document.getElementById("btnCerrarCalculadora");
     const btnMostrarCalculadora = document.getElementById("btnMostrarCalculadora");
     const btnModoMini = document.getElementById("btnModoMini");
+    const btnInstalarApp = document.getElementById("btnInstalarApp");
 
     let ultimoRedondeo = null;
     let timerCopiado = null;
     let timerAviso = null;
     let ventanaMini = null;
     let ocultarAlCerrarMini = false;
+    let solicitudInstalacion = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      solicitudInstalacion = event;
+      btnInstalarApp.hidden = false;
+    });
+
+    btnInstalarApp.addEventListener("click", async () => {
+      if (!solicitudInstalacion) return;
+
+      const solicitud = solicitudInstalacion;
+      solicitudInstalacion = null;
+      btnInstalarApp.hidden = true;
+      await solicitud.prompt();
+      await solicitud.userChoice;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      solicitudInstalacion = null;
+      btnInstalarApp.hidden = true;
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+        console.error("No se pudo registrar el service worker:", error);
+      });
+    }
 
     if (!("documentPictureInPicture" in window)) {
       btnModoMini.disabled = true;
