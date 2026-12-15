@@ -108,6 +108,24 @@
       border-color: #1e40af;
     }
 
+    .btn-clear-table {
+      color: #b42318;
+      background: #ffffff;
+      border-color: #fecaca;
+    }
+
+    .btn-clear-table:hover:not(:disabled) {
+      color: #991b1b;
+      background: #fef2f2;
+      border-color: #f87171;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .table-wrap {
       width: 100%;
       min-width: 0;
@@ -173,6 +191,35 @@
       vertical-align: bottom;
       letter-spacing: 0.04em;
       transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    thead th.col-group,
+    tbody td.col-group {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+
+    thead th.col-num,
+    tbody td.col-num {
+      position: sticky;
+      left: 36px;
+      z-index: 2;
+      background: #f1f5f9;
+    }
+
+    thead th.col-step,
+    tbody td.col-step {
+      position: sticky;
+      left: 94px;
+      z-index: 2;
+      background: #ffffff;
+    }
+
+    thead th.col-group,
+    thead th.col-num,
+    thead th.col-step {
+      z-index: 4;
     }
 
     thead tr.top-banner th {
@@ -252,9 +299,9 @@
 
     thead th.col-step,
     tbody td.col-step {
-      width: 360px;
-      min-width: 360px;
-      max-width: 360px;
+      width: clamp(180px, 24vw, 300px);
+      min-width: clamp(180px, 24vw, 300px);
+      max-width: clamp(180px, 24vw, 300px);
       padding-left: 10px;
       padding-right: 12px;
       white-space: normal;
@@ -481,6 +528,7 @@
     }
 
     .btn:focus-visible,
+    .btn-clear-table:focus-visible,
     .btn-add-column:focus-visible,
     .btn-remove-column:focus-visible,
     .spool-input:focus-visible,
@@ -513,7 +561,10 @@
   <main class="panel">
     <div class="header">
       <h1 class="title">Pasos a seguir</h1>
-      <button id="btnDescargar" class="btn" type="button">Descargar</button>
+      <div class="header-actions">
+        <button id="btnLimpiarTabla" class="btn btn-clear-table" type="button" title="Borrar casillas y nombres manuales de spools, conservando las columnas">Limpiar</button>
+        <button id="btnDescargar" class="btn" type="button">Descargar</button>
+      </div>
     </div>
 
     <div class="table-wrap">
@@ -601,6 +652,7 @@
     const encabezadoTabla = document.getElementById("encabezadoTabla");
     const cuerpoTabla = document.getElementById("cuerpoTabla");
     const btnDescargar = document.getElementById("btnDescargar");
+    const btnLimpiarTabla = document.getElementById("btnLimpiarTabla");
     const tableWrap = document.querySelector(".table-wrap");
     const tableCrosshair = document.getElementById("tableCrosshair");
 
@@ -1011,6 +1063,23 @@
       enlace.download = "spool-checklist.csv";
       enlace.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    });
+
+    btnLimpiarTabla.addEventListener("click", () => {
+      const confirmar = window.confirm(
+        "Se borrarán las casillas marcadas y los nombres manuales de spools. Se conservarán las columnas. ¿Continuar?"
+      );
+      if (!confirmar) return;
+
+      checksMap.clear();
+      manualSpoolsMap.clear();
+      columnaActivaIdx = 0;
+      filaEnfocadaIdx = null;
+      columnaHoverIdx = null;
+      filaHoverIdx = null;
+      guardarEstado();
+      renderizarEncabezado();
+      renderizarCuerpo();
     });
 
     guardarEstado();
