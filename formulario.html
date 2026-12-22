@@ -218,101 +218,6 @@
       background: var(--surface);
     }
 
-    .step-image-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: grid;
-      place-items: center;
-      padding: 12px;
-      background: rgba(15, 23, 42, 0.72);
-    }
-
-    .step-image-overlay[hidden] {
-      display: none;
-    }
-
-    .step-image-preview {
-      position: relative;
-      width: 70vw;
-      height: 70vh;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      box-shadow: 0 8px 24px rgba(23, 32, 51, 0.2);
-    }
-
-    .step-image-content {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      transform: scale(1);
-      transform-origin: center;
-      transition: transform 0.12s ease-out;
-      cursor: zoom-in;
-    }
-
-    .step-image-content.is-zoomed {
-      cursor: zoom-out;
-    }
-
-    .step-image-close {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      z-index: 1;
-      width: 36px;
-      height: 36px;
-      border: 0;
-      border-radius: 50%;
-      color: #ffffff;
-      background: rgba(15, 23, 42, 0.75);
-      font: inherit;
-      font-size: 24px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .step-image-error {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      color: var(--text);
-      text-align: center;
-      background: var(--surface);
-    }
-
-    .step-image-error[hidden] {
-      display: none;
-    }
-
-    .step-description {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .step-image-button {
-      flex: 0 0 auto;
-      padding: 4px 8px;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      color: var(--accent);
-      background: #ffffff;
-      font: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .step-image-button:hover {
-      background: #eff6ff;
-    }
-
     .table-crosshair {
       position: fixed;
       inset: 0;
@@ -802,14 +707,6 @@
       </table>
     </div>
   </main>
-  <div id="stepImageOverlay" class="step-image-overlay" role="dialog" aria-modal="true" aria-label="Imagen de referencia del paso 1" hidden>
-    <div id="stepImagePreview" class="step-image-preview">
-      <img id="stepImageContent" class="step-image-content" alt="Imagen de referencia del paso 1" draggable="false" hidden />
-      <div id="stepImageError" class="step-image-error" role="alert" hidden></div>
-      <button id="stepImageClose" class="step-image-close" type="button" aria-label="Cerrar imagen">&times;</button>
-    </div>
-  </div>
-
   <script>
     if (new URLSearchParams(window.location.search).has("embedded")) {
       document.body.classList.add("embedded");
@@ -906,14 +803,6 @@
     const menuTabla = document.getElementById("menuTabla");
     const tableWrap = document.querySelector(".table-wrap");
     const tableCrosshair = document.getElementById("tableCrosshair");
-    const stepImageOverlay = document.getElementById("stepImageOverlay");
-    const stepImagePreview = document.getElementById("stepImagePreview");
-    const stepImageContent = document.getElementById("stepImageContent");
-    const stepImageError = document.getElementById("stepImageError");
-    const stepImageClose = document.getElementById("stepImageClose");
-    let imagenAmpliada = false;
-    let botonAbrirImagen = null;
-
     menuTabla.addEventListener("click", (event) => {
       if (event.target.closest(".table-menu-actions button")) {
         menuTabla.open = false;
@@ -926,50 +815,6 @@
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") menuTabla.open = false;
-    });
-
-    stepImageContent.addEventListener("load", () => {
-      stepImageError.hidden = true;
-      stepImageContent.hidden = false;
-    });
-
-    stepImageContent.addEventListener("error", () => {
-      stepImageContent.hidden = true;
-      stepImageError.hidden = false;
-    });
-
-    function cerrarImagenPaso() {
-      stepImageOverlay.hidden = true;
-      imagenAmpliada = false;
-      stepImageContent.classList.remove("is-zoomed");
-      stepImageContent.style.transform = "scale(1)";
-      if (botonAbrirImagen) botonAbrirImagen.focus();
-    }
-
-    function actualizarZoomImagen(event) {
-      const rect = stepImagePreview.getBoundingClientRect();
-      const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
-      const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
-      stepImageContent.style.transformOrigin = `${(x / rect.width) * 100}% ${(y / rect.height) * 100}%`;
-      stepImageContent.style.transform = "scale(2)";
-    }
-
-    stepImagePreview.addEventListener("mousemove", (event) => {
-      if (imagenAmpliada && event.target === stepImageContent) actualizarZoomImagen(event);
-    });
-    stepImagePreview.addEventListener("click", (event) => {
-      if (event.target !== stepImageContent) return;
-      imagenAmpliada = !imagenAmpliada;
-      stepImageContent.classList.toggle("is-zoomed", imagenAmpliada);
-      if (imagenAmpliada) actualizarZoomImagen(event);
-      else stepImageContent.style.transform = "scale(1)";
-    });
-    stepImageClose.addEventListener("click", cerrarImagenPaso);
-    stepImageOverlay.addEventListener("click", (event) => {
-      if (event.target === stepImageOverlay) cerrarImagenPaso();
-    });
-    window.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !stepImageOverlay.hidden) cerrarImagenPaso();
     });
 
     tableWrap.addEventListener("mousemove", (event) => {
@@ -1288,43 +1133,9 @@
 
         const tdStep = document.createElement("td");
         tdStep.className = "col-step";
-        const stepDescription = document.createElement("div");
-        stepDescription.className = "step-description";
         const stepLabel = document.createElement("span");
         stepLabel.textContent = texto;
-        stepDescription.appendChild(stepLabel);
-        const btnImagen = document.createElement("button");
-        btnImagen.type = "button";
-        btnImagen.className = "step-image-button";
-        btnImagen.textContent = "Ver foto";
-        btnImagen.title = `Ver imagen de referencia del paso ${pasoNum}`;
-        btnImagen.setAttribute("aria-label", `Ver imagen de referencia del paso ${pasoNum}`);
-        btnImagen.addEventListener("click", () => {
-          botonAbrirImagen = btnImagen;
-          imagenAmpliada = false;
-          stepImageContent.classList.remove("is-zoomed");
-          stepImageContent.style.transform = "scale(1)";
-          stepImageError.hidden = true;
-          stepImageOverlay.hidden = false;
-
-          const rutaImagen = `./fotos/${pasoNum}.png`;
-          stepImageError.textContent = `No se pudo cargar fotos/${pasoNum}.png. Verifica que el archivo exista.`;
-          stepImageOverlay.setAttribute("aria-label", `Imagen de referencia del paso ${pasoNum}`);
-          stepImageContent.alt = `Imagen de referencia del paso ${pasoNum}`;
-          if (stepImageContent.src.endsWith(rutaImagen) && stepImageContent.complete) {
-            if (stepImageContent.naturalWidth > 0) {
-              stepImageContent.hidden = false;
-            } else {
-              stepImageError.hidden = false;
-            }
-          } else {
-            stepImageContent.hidden = false;
-            stepImageContent.src = rutaImagen;
-          }
-          stepImageClose.focus();
-        });
-        stepDescription.appendChild(btnImagen);
-        tdStep.appendChild(stepDescription);
+        tdStep.appendChild(stepLabel);
         tr.appendChild(tdStep);
 
         let marcadosEnTramo = 0;
