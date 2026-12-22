@@ -3,10 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculadora</title>
+  <title>Formulario y calculadora</title>
   <meta name="theme-color" content="#2563eb" />
+  <link rel="canonical" href="./" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script>
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      const canonicalPath = new URL("./", window.location.href).pathname;
+      if (window.location.pathname !== canonicalPath) {
+        window.history.replaceState(null, "", `${canonicalPath}${window.location.search}${window.location.hash}`);
+      }
+    }
+  </script>
   <style>
     :root {
       --bg: #eff6ff;
@@ -94,6 +103,23 @@
       border-radius: 12px;
       padding: 20px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .workspace {
+      grid-column: 2;
+      grid-row: 1;
+      width: 100%;
+      height: 100dvh;
+      min-width: 0;
+    }
+
+    .form-frame {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
     }
 
     .calculator-window {
@@ -446,6 +472,7 @@
     }
 
     body.document-pip .app-nav,
+    body.document-pip .workspace,
     body.document-pip #btnMostrarCalculadora {
       display: none;
     }
@@ -494,6 +521,12 @@
         font-size: 13px;
       }
 
+      .workspace {
+        grid-column: 1;
+        grid-row: 2;
+        height: 100%;
+      }
+
       .calculator-window {
         top: calc(50% + 28px);
         left: 50%;
@@ -510,12 +543,16 @@
   <nav class="app-nav" aria-label="Navegación principal">
     <p class="app-nav-title">BPC herramientas</p>
     <div class="app-nav-links">
-      <a href="./index.html" aria-current="page">Calculadora</a>
-      <a href="./formulario.html">Formulario</a>
+      <a href="./#calculadora">Calculadora</a>
+      <a href="./" aria-current="page">Formulario</a>
       <a href="./slops.html">Slops</a>
     </div>
   </nav>
-  <main id="calculatorWindow" class="panel calculator-window">
+  <div class="workspace">
+    <iframe class="form-frame" src="formulario.html?embedded=1" title="Formulario de pasos por spool"></iframe>
+  </div>
+
+  <main id="calculatorWindow" class="panel calculator-window" hidden>
       <div id="calculatorHeader" class="header calculator-header">
         <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
         <button id="btnAgregar" class="btn-add" type="button" tabindex="-1" title="Agregar campo" aria-label="Agregar campo">+</button>
@@ -546,7 +583,7 @@
         <button id="btnCopiar" class="btn-copy" type="button" tabindex="-1" disabled>Copiar</button>
       </div>
   </main>
-  <button id="btnMostrarCalculadora" class="btn-show-calculator" type="button" title="Mostrar calculadora" aria-label="Mostrar calculadora" hidden>
+  <button id="btnMostrarCalculadora" class="btn-show-calculator" type="button" title="Mostrar calculadora" aria-label="Mostrar calculadora">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="5" y="2.5" width="14" height="19" rx="2"></rect>
       <path d="M8 6.5h8"></path>
@@ -1101,6 +1138,15 @@
       btnMostrarCalculadora.hidden = true;
       calculatorWindow.querySelector("input")?.focus();
     });
+
+    function abrirCalculadoraDesdeHash() {
+      if (window.location.hash === "#calculadora" && calculatorWindow.hidden) {
+        btnMostrarCalculadora.click();
+      }
+    }
+
+    window.addEventListener("hashchange", abrirCalculadoraDesdeHash);
+    abrirCalculadoraDesdeHash();
   </script>
 </body>
 </html>

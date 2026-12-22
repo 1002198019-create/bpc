@@ -1,4 +1,4 @@
-const CACHE_NAME = "calculadora-formulario-v20";
+const CACHE_NAME = "calculadora-formulario-v21";
 const APP_SHELL = [
   "./",
   "./index.html",
