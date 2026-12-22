@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Calculadora y formulario",
+  "short_name": "Calculadora",
+  "description": "Calculadora y formulario de pasos por spool",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

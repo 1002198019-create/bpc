@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>Calculadora de pendientes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #68758a;
+      --line: #e4e9f1;
+      --blue: #315fe8;
+      --blue-dark: #2448bd;
+      --blue-pale: #edf2ff;
+      --green: #1b9a72;
+      --shadow: 0 14px 40px rgba(24, 39, 75, .08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      grid-template-columns: 208px minmax(0, 1fr);
+      padding: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -20%, #e6edff 0, transparent 42rem),
+        var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      grid-column: 1;
+      grid-row: 1;
+      width: 208px;
+      height: 100dvh;
+      padding: 20px 12px;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+    }
+
+    .app-nav-title {
+      margin: 0 8px 18px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .app-nav-links {
+      display: grid;
+      gap: 4px;
+    }
+
+    .app-nav a {
+      display: block;
+      padding: 10px 11px;
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .app-nav a:hover,
+    .app-nav a[aria-current="page"] {
+      color: var(--blue-dark);
+      background: var(--blue-pale);
+    }
+
+    .app-nav a:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .page {
+      grid-column: 2;
+      grid-row: 1;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 20px 16px 24px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 11px;
+      box-shadow: 0 5px 12px #315fe833;
+    }
+
+    .brand-mark svg { width: 20px; height: 20px; }
+
+    .intro { margin: 0 0 14px; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3.5vw, 34px);
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, .78fr) minmax(0, 1.22fr);
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls { padding: 16px; }
+
+    .card-heading {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+
+    .field { margin-top: 10px; }
+
+    .field label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      height: 42px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #d7dfeb;
+      border-radius: 10px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #315fe81c;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      padding: 0 13px;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font: inherit;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-suffix {
+      padding: 0 14px 0 4px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .clear-input {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      margin-right: 4px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .clear-input:hover {
+      color: var(--text);
+      background: #eef1f7;
+    }
+
+    .input-wrap[aria-invalid="true"] { border-color: #d92d20; }
+
+    .error {
+      min-height: 14px;
+      margin: 4px 0 0;
+      color: #b42318;
+      font-size: 12px;
+    }
+
+    .quick-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 7px;
+    }
+
+    .quick-values button {
+      padding: 4px 9px;
+      color: #43516a;
+      background: #f7f8fb;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: color .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .quick-values button:hover,
+    .quick-values button[aria-pressed="true"] {
+      color: var(--blue-dark);
+      background: var(--blue-pale);
+      border-color: #b8c8ff;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+
+    .result {
+      min-width: 0;
+      padding: 9px 11px;
+      background: #f8f9fc;
+      border: 1px solid #eef0f5;
+      border-radius: 11px;
+    }
+
+    .result.primary {
+      grid-column: 1 / -1;
+      padding: 11px 13px;
+      color: #fff;
+      background: linear-gradient(135deg, #315fe8, #244bc8);
+      border: 0;
+      box-shadow: 0 8px 18px #315fe829;
+    }
+
+    .result-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .result.primary .result-label { color: #dbe5ff; }
+
+    .result-value {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-size: clamp(17px, 2.5vw, 22px);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.03em;
+    }
+
+    .result.primary .result-value {
+      font-size: clamp(23px, 3vw, 28px);
+      letter-spacing: -.045em;
+    }
+
+    .result-hint {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .result.primary .result-hint { color: #dbe5ff; }
+
+    .visual-card {
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px 12px;
+    }
+
+    .diagram {
+      width: 100%;
+      height: 280px;
+      margin: 4px 0 0;
+      overflow: visible;
+    }
+
+    .diagram text {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .diagram .minor-label {
+      fill: #748198;
+      font-size: 10px;
+      font-weight: 550;
+    }
+
+    .diagram .dimension-label { fill: #465875; }
+    .diagram .angle-label { fill: #315fe8; }
+
+    .visual-note {
+      display: flex;
+      gap: 9px;
+      margin-top: 4px;
+      padding: 8px 10px;
+      color: #53627a;
+      background: #f7f9fd;
+      border: 1px solid #edf0f6;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .visual-note svg {
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+      color: var(--blue);
+    }
+
+    .formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      color: #47556c;
+      background: #ffffffb8;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .formula strong {
+      color: #273650;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .formula .separator { color: #a0aabc; }
+
+    @media (max-width: 760px) {
+      body {
+        display: block;
+        padding: 0;
+      }
+
+      .app-nav {
+        position: sticky;
+        width: 100%;
+        height: auto;
+        padding: 8px 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .app-nav-title { margin: 0 4px 5px; }
+      .app-nav-links { display: flex; flex-wrap: wrap; gap: 3px; }
+      .app-nav a { padding: 7px 9px; font-size: 13px; }
+
+      .page { padding: 14px 10px 20px; }
+      .topline { margin-bottom: 12px; }
+      .workspace { grid-template-columns: 1fr; }
+      .controls { padding: 14px; }
+      .visual-card { min-height: 0; }
+      .diagram { height: 230px; }
+    }
+
+    @media (max-width: 420px) {
+      .controls, .visual-card { padding: 12px; }
+      .diagram { height: 190px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="app-nav" aria-label="Navegación principal">
+    <p class="app-nav-title">BPC herramientas</p>
+    <div class="app-nav-links">
+      <a href="./#calculadora">Calculadora</a>
+      <a href="./formulario.html">Formulario</a>
+      <a href="./slops.html" aria-current="page">Slops</a>
+    </div>
+  </nav>
+  <main class="page">
+    <div class="topline">
+      <a class="brand" href="./#calculadora" aria-label="Volver a la calculadora principal">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18h16M5 16 18 6M6 16h11a2 2 0 0 0 2-2V7" />
+            <path d="M10 16a4 4 0 0 0-1.2-2.8" />
+          </svg>
+        </span>
+        Calculadora de pendientes
+      </a>
+    </div>
+
+    <header class="intro">
+      <h1>De porcentaje a inclinación</h1>
+    </header>
+
+    <div class="workspace">
+      <section class="card controls" aria-labelledby="controls-title">
+        <h2 class="card-heading" id="controls-title">Valores</h2>
+
+        <div class="field">
+          <label for="slope">Pendiente</label>
+          <div class="input-wrap" id="slopeWrap">
+            <input id="slope" type="text" inputmode="decimal" value="0,6" autocomplete="off" aria-describedby="slope-error" />
+            <button class="clear-input" id="clearSlope" type="button" aria-label="Limpiar pendiente" title="Limpiar campo" hidden>×</button>
+            <span class="input-suffix">%</span>
+          </div>
+          <div class="quick-values" aria-label="Valores frecuentes">
+            <button type="button" data-slope="0.6" aria-pressed="true">0.6 %</button>
+            <button type="button" data-slope="1" aria-pressed="false">1 %</button>
+            <button type="button" data-slope="2" aria-pressed="false">2 %</button>
+            <button type="button" data-slope="5" aria-pressed="false">5 %</button>
+          </div>
+          <p class="error" id="slope-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="distance">Distancia horizontal</label>
+          <div class="input-wrap" id="distanceWrap">
+            <input id="distance" type="text" inputmode="decimal" value="100" autocomplete="off" aria-describedby="distance-error" />
+            <span class="input-suffix">m</span>
+          </div>
+          <p class="error" id="distance-error" aria-live="polite"></p>
+        </div>
+
+        <div class="results" aria-live="polite" aria-atomic="true">
+          <div class="result primary">
+            <span class="result-label">Ángulo</span>
+            <strong class="result-value" id="angle">0.34°</strong>
+            <span class="result-hint" id="copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card visual-card" aria-labelledby="visual-title">
+        <h2 class="card-heading" id="visual-title">Vista 3D</h2>
+
+        <svg class="diagram" viewBox="0 0 700 370" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">Diagrama de una pendiente</title>
+          <desc id="diagram-desc">Plano inclinado con distancia horizontal, desnivel y ángulo calculado.</desc>
+          <defs>
+            <linearGradient id="topFace" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#dce6ff" />
+              <stop offset="1" stop-color="#b9ccff" />
+            </linearGradient>
+            <linearGradient id="frontFace" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7192f3" />
+              <stop offset="1" stop-color="#5074e2" />
+            </linearGradient>
+            <linearGradient id="sideFace" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9bb2fa" />
+              <stop offset="1" stop-color="#718de5" />
+            </linearGradient>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+              <path d="M0 0 8 4 0 8z" fill="#697990" />
+            </marker>
+            <marker id="blueArrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+              <path d="M0 0 8 4 0 8z" fill="#315fe8" />
+            </marker>
+          </defs>
+
+          <ellipse id="diagram-shadow" cx="360" cy="290" rx="270" ry="42" fill="#172033" opacity=".055" />
+          <path id="ground-plane" d="M105 278 523 278 606 231 189 231Z" fill="#f4f6fa" stroke="#dfe5ef" stroke-width="1.5" />
+          <path id="ground-outline" d="M105 278 523 278 606 231 189 231" fill="none" stroke="#cdd5e2" stroke-width="1.5" stroke-dasharray="5 6" />
+
+          <g id="ramp">
+            <path id="ramp-front" d="M105 278 523 278 523 266 105 278Z" fill="url(#frontFace)" stroke="#496ad2" stroke-width="1.5" />
+            <path id="ramp-side" d="M523 278 606 231 606 219 523 266Z" fill="url(#sideFace)" stroke="#6683df" stroke-width="1.5" />
+            <path id="ramp-top" d="M105 278 523 266 606 219 189 231Z" fill="url(#topFace)" stroke="#6f8feb" stroke-width="1.5" />
+            <path id="ramp-grid-a" d="M210 275 294 228" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".8" />
+            <path id="ramp-grid-b" d="M315 272 398 225" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".8" />
+            <path id="ramp-grid-c" d="M419 269 502 222" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".8" />
+            <path id="ramp-grid-d" d="M126 266 543 254" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".65" />
+            <path id="ramp-grid-e" d="M148 254 565 242" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".65" />
+          </g>
+
+          <path d="M105 317v12M523 317v12" stroke="#a8b2c2" stroke-width="1.3" />
+          <path d="M113 323H515" fill="none" stroke="#697990" stroke-width="1.4" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+          <text x="314" y="344" text-anchor="middle" class="dimension-label" id="diagram-distance">100 m horizontal</text>
+
+          <path id="rise-extension" d="M551 278h16M551 266h16" stroke="#a8b2c2" stroke-width="1.2" />
+          <path id="rise-arrow" d="M559 273V271" fill="none" stroke="#315fe8" stroke-width="1.6" marker-start="url(#blueArrow)" marker-end="url(#blueArrow)" />
+          <text id="diagram-rise" x="579" y="267" class="dimension-label">0,6 m</text>
+          <text x="579" y="281" class="minor-label">desnivel</text>
+
+          <path id="angle-arc" d="M151 277 A46 46 0 0 0 151 277" fill="none" stroke="#315fe8" stroke-width="2.5" />
+          <text id="diagram-angle" x="160" y="260" class="angle-label">0.34°</text>
+
+          <circle cx="105" cy="278" r="4" fill="#315fe8" />
+          <circle id="top-point" cx="523" cy="266" r="4" fill="#315fe8" />
+          <text x="108" y="298" class="minor-label">inicio</text>
+          <text x="528" y="294" class="minor-label">final</text>
+        </svg>
+
+        <div class="visual-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+          </svg>
+          <span>La inclinación se amplía visualmente; las cotas son reales.</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="formula" aria-label="Fórmula del cálculo">
+      <strong>Ángulo = arctan(pendiente ÷ 100)</strong>
+      <span class="separator">·</span>
+      <strong>Desnivel = distancia × pendiente ÷ 100</strong>
+    </div>
+  </main>
+
+  <script>
+    const slopeInput = document.getElementById("slope");
+    const distanceInput = document.getElementById("distance");
+    const clearSlopeButton = document.getElementById("clearSlope");
+    const slopeWrap = document.getElementById("slopeWrap");
+    const distanceWrap = document.getElementById("distanceWrap");
+    const slopeError = document.getElementById("slope-error");
+    const distanceError = document.getElementById("distance-error");
+    const angleResult = document.getElementById("angle");
+    const copyStatus = document.getElementById("copy-status");
+    const quickButtons = Array.from(document.querySelectorAll("[data-slope]"));
+    const svgNS = "http://www.w3.org/2000/svg";
+    let lastValidValues = { slope: 0.6, distance: 100 };
+
+    function readNonNegative(input) {
+      const value = input.value.trim().replace(",", ".");
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return null;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function formatNumber(value, maximumFractionDigits) {
+      return new Intl.NumberFormat("es-ES", {
+        maximumFractionDigits,
+        minimumFractionDigits: 0
+      }).format(value);
+    }
+
+    function formatAngle(value) {
+      return formatNumber(value, 2).replace(",", ".");
+    }
+
+    function copyTextFallback(text) {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = text;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      try {
+        return document.execCommand("copy");
+      } finally {
+        temporaryInput.remove();
+      }
+    }
+
+    async function copyAngle() {
+      const value = angleResult.textContent.replace(",", ".");
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)°$/.test(value)) {
+        copyStatus.textContent = "No hay un ángulo válido para copiar.";
+        return;
+      }
+
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (!copied) {
+        try {
+          copied = copyTextFallback(value);
+        } catch {
+          copied = false;
+        }
+      }
+
+      copyStatus.textContent = copied
+        ? `Ángulo copiado: ${value}`
+        : `No se pudo copiar. Ángulo: ${value}`;
+    }
+
+    function setPath(id, d) {
+      document.getElementById(id).setAttribute("d", d);
+    }
+
+    function updateDiagram(slope, distance, rise, angle) {
+      const frontStart = { x: 105, y: 278 };
+      const frontEndX = 523;
+      const depth = { x: 83, y: -47 };
+      const visualRise = Math.min(slope * 20, 86);
+      const frontEnd = { x: frontEndX, y: frontStart.y - visualRise };
+      const backStart = { x: frontStart.x + depth.x, y: frontStart.y + depth.y };
+      const backEnd = { x: frontEnd.x + depth.x, y: frontEnd.y + depth.y };
+      const frontBottom = { x: frontEndX, y: frontStart.y };
+      const backBottom = { x: frontEndX + depth.x, y: frontStart.y + depth.y };
+      const point = (p) => `${p.x} ${p.y}`;
+
+      setPath("ground-plane", `M${point(frontStart)} ${point(frontBottom)} ${point(backBottom)} ${point(backStart)}Z`);
+      setPath("ground-outline", `M${point(frontStart)} ${point(frontBottom)} ${point(backBottom)} ${point(backStart)}`);
+      setPath("ramp-front", `M${point(frontStart)} ${point(frontBottom)} ${point(frontEnd)}Z`);
+      setPath("ramp-side", `M${point(frontBottom)} ${point(backBottom)} ${point(backEnd)} ${point(frontEnd)}Z`);
+      setPath("ramp-top", `M${point(frontStart)} ${point(frontEnd)} ${point(backEnd)} ${point(backStart)}Z`);
+
+      const along = (fraction) => ({
+        x: frontStart.x + (frontEnd.x - frontStart.x) * fraction,
+        y: frontStart.y + (frontEnd.y - frontStart.y) * fraction
+      });
+      const across = (fraction) => ({
+        x: frontStart.x + depth.x * fraction,
+        y: frontStart.y + depth.y * fraction
+      });
+      [0.25, 0.5, 0.75].forEach((fraction, index) => {
+        const front = along(fraction);
+        const back = { x: front.x + depth.x, y: front.y + depth.y };
+        setPath(`ramp-grid-${String.fromCharCode(97 + index)}`, `M${point(front)} ${point(back)}`);
+      });
+      [0.25, 0.5].forEach((fraction, index) => {
+        const a = across(fraction);
+        const b = { x: a.x + frontEnd.x - frontStart.x, y: a.y + frontEnd.y - frontStart.y };
+        setPath(`ramp-grid-${String.fromCharCode(100 + index)}`, `M${point(a)} ${point(b)}`);
+      });
+
+      const angleRadians = Math.atan2(visualRise, frontEndX - frontStart.x);
+      const radius = 48;
+      const arcX = frontStart.x + radius * Math.cos(angleRadians);
+      const arcY = frontStart.y - radius * Math.sin(angleRadians);
+      setPath("angle-arc", `M${frontStart.x + radius} ${frontStart.y} A${radius} ${radius} 0 0 0 ${arcX} ${arcY}`);
+
+      document.getElementById("diagram-angle").setAttribute("x", String(frontStart.x + 57));
+      document.getElementById("diagram-angle").setAttribute("y", String(frontStart.y - 17 - Math.max(0, visualRise * 0.16)));
+      document.getElementById("diagram-angle").textContent = `${formatAngle(angle)}°`;
+      document.getElementById("diagram-rise").setAttribute("y", String(Math.max(157, frontEnd.y + 4)));
+      document.getElementById("diagram-rise").textContent = `${formatNumber(rise, 3)} m`;
+      setPath("rise-extension", `M551 278h16M551 ${frontEnd.y}h16`);
+      setPath("rise-arrow", `M559 273V${frontEnd.y + 5}`);
+      document.getElementById("top-point").setAttribute("cy", String(frontEnd.y));
+      document.getElementById("diagram-distance").textContent = `${formatNumber(distance, 3)} m horizontal`;
+    }
+
+    function update() {
+      const slope = readNonNegative(slopeInput);
+      const distance = readNonNegative(distanceInput);
+      clearSlopeButton.hidden = !slopeInput.value;
+      const validSlope = slope !== null;
+      const validDistance = distance !== null && distance > 0;
+
+      slopeWrap.setAttribute("aria-invalid", String(!validSlope));
+      distanceWrap.setAttribute("aria-invalid", String(!validDistance));
+      slopeError.textContent = validSlope ? "" : "Ingresa un porcentaje igual o mayor que cero.";
+      distanceError.textContent = validDistance ? "" : "Ingresa una distancia mayor que cero.";
+      quickButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(validSlope && Number(button.dataset.slope) === slope));
+      });
+
+      if (!validSlope || !validDistance) {
+        document.getElementById("angle").textContent = "—";
+        return;
+      }
+
+      const angle = Math.atan(slope / 100) * 180 / Math.PI;
+      const rise = distance * slope / 100;
+      if (!Number.isFinite(angle) || !Number.isFinite(rise)) {
+        document.getElementById("angle").textContent = "—";
+        return;
+      }
+
+      angleResult.textContent = `${formatAngle(angle)}°`;
+      lastValidValues = { slope, distance };
+      updateDiagram(slope, distance, rise, angle);
+    }
+
+    slopeInput.addEventListener("input", update);
+    clearSlopeButton.addEventListener("click", () => {
+      slopeInput.value = "";
+      update();
+      slopeInput.focus();
+    });
+    distanceInput.addEventListener("input", update);
+    [slopeInput, distanceInput].forEach((input) => {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          copyAngle();
+        }
+      });
+    });
+    quickButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        slopeInput.value = button.dataset.slope;
+        update();
+      });
+    });
+    update();
+  </script>
+</body>
+</html>

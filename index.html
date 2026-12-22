@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulario y calculadora</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="canonical" href="./" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script>
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      const canonicalPath = new URL("./", window.location.href).pathname;
+      if (window.location.pathname !== canonicalPath) {
+        window.history.replaceState(null, "", `${canonicalPath}${window.location.search}${window.location.hash}`);
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 208px minmax(0, 1fr);
+      padding: 0;
+      overflow: hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      grid-column: 1;
+      grid-row: 1;
+      width: 208px;
+      height: 100dvh;
+      padding: 20px 12px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .app-nav-title {
+      margin: 0 8px 18px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .app-nav-links {
+      display: grid;
+      gap: 4px;
+    }
+
+    .app-nav a {
+      display: block;
+      padding: 10px 11px;
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .app-nav a:hover,
+    .app-nav a[aria-current="page"] {
+      color: var(--accent-hover);
+      background: #eff6ff;
+    }
+
+    .app-nav a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .workspace {
+      grid-column: 2;
+      grid-row: 1;
+      width: 100%;
+      height: 100dvh;
+      min-width: 0;
+    }
+
+    .form-frame {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+
+    .calculator-window {
+      position: fixed;
+      top: 50%;
+      left: calc(208px + (100vw - 208px) / 2);
+      z-index: 10;
+      width: min(410px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+      transform: translate(-50%, -50%);
+    }
+
+    .calculator-header {
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .calculator-header .btn-add,
+    .calculator-header .btn-close,
+    .calculator-header .btn-mini {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-close {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      line-height: 1;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .btn-close:hover {
+      color: #b42318;
+      border-color: #fca5a5;
+    }
+
+    .btn-mini {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover:not(:disabled) {
+      background: #eff6ff;
+    }
+
+    .btn-mini:disabled {
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .btn-show-calculator {
+      position: fixed;
+      top: 16px;
+      left: 224px;
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .btn-show-calculator:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-show-calculator[hidden] {
+      display: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .btn-add {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+      color: #ffffff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-hover);
+    }
+
+    .inputs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .op-sep {
+      align-self: center;
+      height: 24px;
+      padding: 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .op-sep:hover,
+    .op-sep:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      height: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 100%;
+      padding: 0 68px 0 12px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: none;
+    }
+
+    .input-wrap input::placeholder {
+      color: #94a3b8;
+    }
+
+    .btn-paste {
+      position: absolute;
+      right: 4px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-paste:hover {
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .btn-clear {
+      position: absolute;
+      right: 36px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-clear[hidden] {
+      display: none;
+    }
+
+    .btn-clear:hover {
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .btn-paste.pasted {
+      color: #16a34a;
+    }
+
+    .btn-remove {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 42px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-remove:hover {
+      color: #b42318;
+      border-color: #fca5a5;
+    }
+
+    .hint {
+      margin-top: 8px;
+      min-height: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .output {
+      margin-top: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text);
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+    }
+
+    .value {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .subtotal {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-copy {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-copy:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
+    .btn-copy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-add:focus-visible,
+    .btn-copy:focus-visible,
+    .btn-remove:focus-visible,
+    .btn-paste:focus-visible,
+    .btn-clear:focus-visible,
+    .btn-close:focus-visible,
+    .btn-mini:focus-visible,
+    .btn-show-calculator:focus-visible {
+      outline: 2px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+
+    body.document-pip {
+      display: block;
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    body.document-pip .app-nav,
+    body.document-pip .workspace,
+    body.document-pip #btnMostrarCalculadora {
+      display: none;
+    }
+
+    body.document-pip .calculator-window {
+      left: 8px;
+    }
+
+    body.document-pip.calculator-pip .calculator-window {
+      position: static;
+      width: 100%;
+      max-width: 410px;
+      max-height: calc(100dvh - 16px);
+      overflow: auto;
+      transform: none;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .app-nav {
+        grid-column: 1;
+        grid-row: 1;
+        width: 100%;
+        height: auto;
+        padding: 8px 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .app-nav-title {
+        margin: 0 4px 5px;
+      }
+
+      .app-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+
+      .app-nav a {
+        padding: 7px 9px;
+        font-size: 13px;
+      }
+
+      .workspace {
+        grid-column: 1;
+        grid-row: 2;
+        height: 100%;
+      }
+
+      .calculator-window {
+        top: calc(50% + 28px);
+        left: 50%;
+      }
+
+      .btn-show-calculator {
+        left: 12px;
+        top: 78px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="app-nav" aria-label="Navegación principal">
+    <p class="app-nav-title">BPC herramientas</p>
+    <div class="app-nav-links">
+      <a href="./#calculadora">Calculadora</a>
+      <a href="./" aria-current="page">Formulario</a>
+      <a href="./slops.html">Slops</a>
+    </div>
+  </nav>
+  <div class="workspace">
+    <iframe class="form-frame" src="formulario.html?embedded=1" title="Formulario de pasos por spool"></iframe>
+  </div>
+
+  <main id="calculatorWindow" class="panel calculator-window" hidden>
+      <div id="calculatorHeader" class="header calculator-header">
+        <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
+        <button id="btnAgregar" class="btn-add" type="button" tabindex="-1" title="Agregar campo" aria-label="Agregar campo">+</button>
+        <button id="btnModoMini" class="btn-mini" type="button" title="Abrir calculadora en modo mini" aria-label="Abrir calculadora en modo mini">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor" stroke="none"></rect>
+          </svg>
+        </button>
+        <button id="btnCerrarCalculadora" class="btn-close" type="button" title="Cerrar calculadora" aria-label="Cerrar calculadora">×</button>
+      </div>
+
+      <div id="listaCampos" class="inputs-list">
+        <div class="row">
+          <div class="input-wrap">
+            <input type="text" placeholder="Valor o expresión" autocomplete="off" autofocus />
+          </div>
+        </div>
+      </div>
+
+      <div id="aviso" class="hint" aria-live="polite"></div>
+
+      <div class="output">
+        <div>
+          <div class="value" id="resultado">—</div>
+          <div class="subtotal" id="detalleOperacion">Total: —</div>
+        </div>
+        <button id="btnCopiar" class="btn-copy" type="button" tabindex="-1" disabled>Copiar</button>
+      </div>
+  </main>
+  <button id="btnMostrarCalculadora" class="btn-show-calculator" type="button" title="Mostrar calculadora" aria-label="Mostrar calculadora">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="5" y="2.5" width="14" height="19" rx="2"></rect>
+      <path d="M8 6.5h8"></path>
+      <path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"></path>
+    </svg>
+  </button>
+
+  <script>
+    const ICONO_PEGAR = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    `;
+
+    const ICONO_CHECK = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+
+    // En este formato visual, los puntos (.) son siempre separadores de miles y la coma (,) es decimal.
+    function limpiarParaEvaluar(expresion) {
+      return expresion
+        .replace(/\s+/g, "")
+        .replace(/\./g, "")
+        .replace(/,/g, ".");
+    }
+
+    function formatearBloqueEntero(digitos) {
+      if (!digitos) return "";
+      return digitos.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function formatearEnVivo(texto) {
+      if (!texto) return "";
+
+      // Normaliza sin puntos para recalcular miles desde cero y evitar puntos residuales al borrar/editar
+      const sinPuntos = texto.replace(/\./g, "");
+      let resultado = "";
+      let i = 0;
+
+      while (i < sinPuntos.length) {
+        const ch = sinPuntos[i];
+
+        if (/\d/.test(ch)) {
+          let bloqueEntero = "";
+          while (i < sinPuntos.length && /\d/.test(sinPuntos[i])) {
+            bloqueEntero += sinPuntos[i];
+            i++;
+          }
+
+          let parteDecimal = "";
+          if (i < sinPuntos.length && sinPuntos[i] === ",") {
+            parteDecimal = ",";
+            i++;
+            while (i < sinPuntos.length && /\d/.test(sinPuntos[i])) {
+              parteDecimal += sinPuntos[i];
+              i++;
+            }
+          }
+
+          resultado += formatearBloqueEntero(bloqueEntero) + parteDecimal;
+        } else {
+          resultado += ch;
+          i++;
+        }
+      }
+
+      return resultado;
+    }
+
+    function aplicarFormatoConCursor(input) {
+      const antes = input.value;
+      const posAntes = input.selectionStart ?? antes.length;
+
+      const significativosIzq = antes
+        .slice(0, posAntes)
+        .replace(/\./g, "")
+        .length;
+
+      const despues = formatearEnVivo(antes);
+      if (despues === antes) return;
+
+      input.value = despues;
+
+      let nuevaPos = 0;
+      let contados = 0;
+      while (nuevaPos < despues.length && contados < significativosIzq) {
+        if (despues[nuevaPos] !== ".") {
+          contados++;
+        }
+        nuevaPos++;
+      }
+
+      if (document.activeElement === input) {
+        input.setSelectionRange(nuevaPos, nuevaPos);
+      }
+    }
+
+    function evaluarOperacion(expresion) {
+      if (!expresion || !expresion.trim()) return null;
+
+      const limpia = limpiarParaEvaluar(expresion);
+      if (!/^[0-9+\-*/().]+$/.test(limpia)) return null;
+      if (/[+\-*/.(]$/.test(limpia)) return null;
+
+      try {
+        const total = Function(`"use strict"; return (${limpia});`)();
+        if (typeof total !== "number" || !Number.isFinite(total)) return null;
+        return total;
+      } catch {
+        return null;
+      }
+    }
+
+    function aplicarSigno(acumulado, signo, valor) {
+      switch (signo) {
+        case "-": return acumulado - valor;
+        case "*": return acumulado * valor;
+        case "/": return valor === 0 ? NaN : acumulado / valor;
+        case "+":
+        default: return acumulado + valor;
+      }
+    }
+
+    function redondearEspecial(num) {
+      const escalado = Math.round((num / 1000) * 10) / 10;
+      return escalado.toFixed(1);
+    }
+
+    const listaCampos = document.getElementById("listaCampos");
+    const btnAgregar = document.getElementById("btnAgregar");
+    const aviso = document.getElementById("aviso");
+    const salida = document.getElementById("resultado");
+    const detalle = document.getElementById("detalleOperacion");
+    const btnCopiar = document.getElementById("btnCopiar");
+    const calculatorWindow = document.getElementById("calculatorWindow");
+    const calculatorHeader = document.getElementById("calculatorHeader");
+    const btnCerrarCalculadora = document.getElementById("btnCerrarCalculadora");
+    const btnMostrarCalculadora = document.getElementById("btnMostrarCalculadora");
+    const btnModoMini = document.getElementById("btnModoMini");
+    let ultimoRedondeo = null;
+    let timerCopiado = null;
+    let timerAviso = null;
+    let ventanaMini = null;
+    let ocultarAlCerrarMini = false;
+    const admitePictureInPicture = window.isSecureContext &&
+      typeof window.documentPictureInPicture?.requestWindow === "function";
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+        console.error("No se pudo registrar el service worker:", error);
+      });
+    }
+
+    if (!admitePictureInPicture) {
+      btnModoMini.title = "Abrir calculadora en una ventana aparte";
+      btnModoMini.setAttribute("aria-label", "Abrir calculadora en una ventana aparte");
+    }
+
+    function mostrarAviso(texto) {
+      aviso.textContent = texto;
+      clearTimeout(timerAviso);
+      timerAviso = setTimeout(() => {
+        aviso.textContent = "";
+      }, 2200);
+    }
+
+    function procesarCambioInput(input) {
+      if (/[+\-*\/]{2,}/.test(input.value)) {
+        input.value = input.dataset.ultimoValorValido;
+        input.setSelectionRange(input.value.length, input.value.length);
+        mostrarAviso("Solo se permite un signo seguido");
+      } else {
+        aplicarFormatoConCursor(input);
+        input.dataset.ultimoValorValido = input.value;
+      }
+
+      const btnLimpiar = input.parentElement.querySelector(".btn-clear");
+      if (btnLimpiar) btnLimpiar.hidden = !input.value;
+      actualizarTiempoReal();
+    }
+
+    function actualizarTiempoReal() {
+      const hijos = Array.from(listaCampos.children);
+      let acumulado = null;
+      let signoPendiente = "+";
+
+      for (const el of hijos) {
+        if (el.matches("select.op-sep")) {
+          signoPendiente = el.value;
+        } else if (el.matches(".row")) {
+          const inp = el.querySelector("input");
+          const val = evaluarOperacion(inp ? inp.value : "");
+          if (val !== null) {
+            acumulado = acumulado === null ? val : aplicarSigno(acumulado, signoPendiente, val);
+            signoPendiente = "+";
+          }
+        }
+      }
+
+      if (acumulado === null || !Number.isFinite(acumulado)) {
+        ultimoRedondeo = null;
+        salida.textContent = "—";
+        detalle.textContent = "Total: —";
+        btnCopiar.disabled = true;
+        return;
+      }
+
+      ultimoRedondeo = redondearEspecial(acumulado);
+      salida.textContent = ultimoRedondeo;
+      detalle.textContent = `Total: ${acumulado.toLocaleString("es-CO")}`;
+      btnCopiar.disabled = false;
+    }
+
+    function crearSelectorOperacion() {
+      const select = document.createElement("select");
+      select.className = "op-sep";
+      select.tabIndex = -1;
+      select.title = "Cambiar operación";
+      select.setAttribute("aria-label", "Cambiar operación");
+      select.innerHTML = `
+        <option value="+" selected>+</option>
+        <option value="-">−</option>
+        <option value="*">×</option>
+        <option value="/">÷</option>
+      `;
+      select.addEventListener("change", actualizarTiempoReal);
+      return select;
+    }
+
+    async function pegarEnInput(input, btnPegar) {
+      input.focus();
+      try {
+        const texto = await navigator.clipboard.readText();
+        if (!texto) {
+          mostrarAviso("El portapapeles está vacío");
+          return;
+        }
+        input.value = texto.trim();
+        procesarCambioInput(input);
+
+        btnPegar.innerHTML = ICONO_CHECK;
+        btnPegar.classList.add("pasted");
+        setTimeout(() => {
+          btnPegar.innerHTML = ICONO_PEGAR;
+          btnPegar.classList.remove("pasted");
+        }, 1000);
+      } catch {
+        mostrarAviso("Usa Ctrl+V (o Cmd+V) para pegar aquí");
+      }
+    }
+
+    function vincularEventosFila(row, puedeEliminar) {
+      const wrap = row.querySelector(".input-wrap");
+      const input = wrap.querySelector("input");
+      input.dataset.ultimoValorValido = input.value;
+
+      const btnPegar = document.createElement("button");
+      btnPegar.type = "button";
+      btnPegar.className = "btn-paste";
+      btnPegar.tabIndex = -1;
+      btnPegar.title = "Pegar desde el portapapeles";
+      btnPegar.setAttribute("aria-label", "Pegar desde el portapapeles");
+      btnPegar.innerHTML = ICONO_PEGAR;
+      btnPegar.addEventListener("click", () => pegarEnInput(input, btnPegar));
+      wrap.appendChild(btnPegar);
+
+      const btnLimpiar = document.createElement("button");
+      btnLimpiar.type = "button";
+      btnLimpiar.className = "btn-clear";
+      btnLimpiar.tabIndex = -1;
+      btnLimpiar.title = "Limpiar campo";
+      btnLimpiar.setAttribute("aria-label", "Limpiar campo");
+      btnLimpiar.textContent = "×";
+      btnLimpiar.hidden = !input.value;
+      btnLimpiar.addEventListener("click", () => {
+        input.value = "";
+        input.dataset.ultimoValorValido = "";
+        btnLimpiar.hidden = true;
+        actualizarTiempoReal();
+        input.focus();
+      });
+      wrap.appendChild(btnLimpiar);
+
+      input.addEventListener("input", () => {
+        procesarCambioInput(input);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && ultimoRedondeo) {
+          e.preventDefault();
+          copiarResultado();
+        }
+      });
+
+      if (puedeEliminar) {
+        const btnQuitar = document.createElement("button");
+        btnQuitar.type = "button";
+        btnQuitar.className = "btn-remove";
+        btnQuitar.tabIndex = -1;
+        btnQuitar.title = "Quitar campo";
+        btnQuitar.setAttribute("aria-label", "Quitar campo");
+        btnQuitar.textContent = "×";
+        btnQuitar.addEventListener("click", () => {
+          const prev = row.previousElementSibling;
+          const next = row.nextElementSibling;
+          if (prev && prev.matches("select.op-sep")) {
+            prev.remove();
+          } else if (next && next.matches("select.op-sep")) {
+            next.remove();
+          }
+          row.remove();
+          actualizarTiempoReal();
+        });
+        row.appendChild(btnQuitar);
+      }
+    }
+
+    function agregarCampo() {
+      if (listaCampos.querySelectorAll(".row").length > 0) {
+        listaCampos.appendChild(crearSelectorOperacion());
+      }
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const wrap = document.createElement("div");
+      wrap.className = "input-wrap";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "Otro valor";
+      input.autocomplete = "off";
+
+      wrap.appendChild(input);
+      row.appendChild(wrap);
+      listaCampos.appendChild(row);
+      vincularEventosFila(row, true);
+      input.focus();
+    }
+
+    async function copiarResultado() {
+      if (!ultimoRedondeo) return;
+
+      const calculatorDocument = calculatorWindow.ownerDocument;
+      try {
+        await calculatorDocument.defaultView.navigator.clipboard.writeText(ultimoRedondeo);
+      } catch {
+        const temp = calculatorDocument.createElement("textarea");
+        temp.value = ultimoRedondeo;
+        calculatorDocument.body.appendChild(temp);
+        temp.select();
+        calculatorDocument.execCommand("copy");
+        calculatorDocument.body.removeChild(temp);
+      }
+
+      btnCopiar.textContent = "Copiado";
+      clearTimeout(timerCopiado);
+      timerCopiado = setTimeout(() => {
+        btnCopiar.textContent = "Copiar";
+      }, 1400);
+    }
+
+    listaCampos.querySelectorAll(".row").forEach((row) => {
+      vincularEventosFila(row, false);
+    });
+
+    btnAgregar.addEventListener("click", agregarCampo);
+    btnCopiar.addEventListener("click", copiarResultado);
+
+    let pointerIdActivo = null;
+    let desplazamientoX = 0;
+    let desplazamientoY = 0;
+
+    calculatorHeader.addEventListener("pointerdown", (event) => {
+      if (ventanaMini || event.button !== 0 || event.target.closest("button")) return;
+
+      const rect = calculatorWindow.getBoundingClientRect();
+      calculatorWindow.style.transform = "none";
+      desplazamientoX = event.clientX - rect.left;
+      desplazamientoY = event.clientY - rect.top;
+      pointerIdActivo = event.pointerId;
+      calculatorWindow.style.left = `${rect.left}px`;
+      calculatorWindow.style.top = `${rect.top}px`;
+      calculatorWindow.style.right = "auto";
+      calculatorWindow.style.bottom = "auto";
+      calculatorHeader.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    calculatorHeader.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerIdActivo) return;
+
+      const maxLeft = Math.max(8, window.innerWidth - calculatorWindow.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - calculatorWindow.offsetHeight - 8);
+      calculatorWindow.style.left = `${Math.min(maxLeft, Math.max(8, event.clientX - desplazamientoX))}px`;
+      calculatorWindow.style.top = `${Math.min(maxTop, Math.max(8, event.clientY - desplazamientoY))}px`;
+    });
+
+    function terminarArrastre(event) {
+      if (event.pointerId === pointerIdActivo) pointerIdActivo = null;
+    }
+
+    calculatorHeader.addEventListener("pointerup", terminarArrastre);
+    calculatorHeader.addEventListener("pointercancel", terminarArrastre);
+
+    let botonCalculadoraPointerId = null;
+    let botonCalculadoraOffsetX = 0;
+    let botonCalculadoraOffsetY = 0;
+    let botonCalculadoraInicioX = 0;
+    let botonCalculadoraInicioY = 0;
+    let botonCalculadoraSeMovio = false;
+
+    btnMostrarCalculadora.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+
+      const rect = btnMostrarCalculadora.getBoundingClientRect();
+      botonCalculadoraOffsetX = event.clientX - rect.left;
+      botonCalculadoraOffsetY = event.clientY - rect.top;
+      botonCalculadoraInicioX = event.clientX;
+      botonCalculadoraInicioY = event.clientY;
+      botonCalculadoraPointerId = event.pointerId;
+      botonCalculadoraSeMovio = false;
+      btnMostrarCalculadora.setPointerCapture(event.pointerId);
+    });
+
+    btnMostrarCalculadora.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== botonCalculadoraPointerId) return;
+      if (Math.hypot(event.clientX - botonCalculadoraInicioX, event.clientY - botonCalculadoraInicioY) > 4) {
+        botonCalculadoraSeMovio = true;
+      }
+      if (!botonCalculadoraSeMovio) return;
+
+      const maxLeft = Math.max(8, window.innerWidth - btnMostrarCalculadora.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - btnMostrarCalculadora.offsetHeight - 8);
+      btnMostrarCalculadora.style.left = `${Math.min(maxLeft, Math.max(8, event.clientX - botonCalculadoraOffsetX))}px`;
+      btnMostrarCalculadora.style.top = `${Math.min(maxTop, Math.max(8, event.clientY - botonCalculadoraOffsetY))}px`;
+    });
+
+    btnMostrarCalculadora.addEventListener("pointerup", (event) => {
+      if (event.pointerId === botonCalculadoraPointerId) botonCalculadoraPointerId = null;
+    });
+    btnMostrarCalculadora.addEventListener("pointercancel", (event) => {
+      if (event.pointerId === botonCalculadoraPointerId) botonCalculadoraPointerId = null;
+    });
+
+    function ocultarCalculadora() {
+      const rect = calculatorWindow.getBoundingClientRect();
+      calculatorWindow.hidden = true;
+      btnMostrarCalculadora.hidden = false;
+      const maxLeft = Math.max(8, window.innerWidth - btnMostrarCalculadora.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - btnMostrarCalculadora.offsetHeight - 8);
+      btnMostrarCalculadora.style.left = `${Math.min(rect.left, maxLeft)}px`;
+      btnMostrarCalculadora.style.top = `${Math.min(rect.top, maxTop)}px`;
+      btnMostrarCalculadora.focus();
+    }
+
+    btnCerrarCalculadora.addEventListener("click", () => {
+      if (ventanaMini) {
+        ocultarAlCerrarMini = true;
+        ventanaMini.close();
+        return;
+      }
+      ocultarCalculadora();
+    });
+
+    function restaurarModoMini(pipWindow) {
+      document.body.insertBefore(calculatorWindow, btnMostrarCalculadora);
+
+      if (ventanaMini === pipWindow) {
+        ventanaMini = null;
+      }
+
+      if (ocultarAlCerrarMini) {
+        ocultarAlCerrarMini = false;
+        ocultarCalculadora();
+      }
+
+      btnModoMini.title = "Abrir calculadora en modo mini";
+      btnModoMini.setAttribute("aria-label", "Abrir calculadora en modo mini");
+    }
+
+    function mostrarCalculadoraEnVentana(miniWindow) {
+      miniWindow.addEventListener("pagehide", () => {
+        restaurarModoMini(miniWindow);
+      }, { once: true });
+      document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach((hoja) => {
+        miniWindow.document.head.appendChild(hoja.cloneNode(true));
+      });
+      miniWindow.document.title = document.title;
+      miniWindow.document.body.classList.add("document-pip", "calculator-pip");
+      miniWindow.document.body.appendChild(calculatorWindow);
+      btnModoMini.title = "Volver a la pestaña";
+      btnModoMini.setAttribute("aria-label", "Volver a la pestaña");
+      ventanaMini = miniWindow;
+    }
+
+    async function abrirModoMini() {
+      if (ventanaMini) {
+        ventanaMini.close();
+        return;
+      }
+
+      let pipWindow = null;
+      try {
+        if (admitePictureInPicture) {
+          pipWindow = await window.documentPictureInPicture.requestWindow(
+            { width: 430, height: 540 }
+          );
+        } else {
+          pipWindow = window.open(
+            "about:blank",
+            "calculadora-mini",
+            "popup=yes,width=430,height=540,resizable=yes"
+          );
+          if (!pipWindow) {
+            mostrarAviso("Permite las ventanas emergentes para abrir el modo mini");
+            return;
+          }
+        }
+        mostrarCalculadoraEnVentana(pipWindow);
+      } catch (error) {
+        if (pipWindow) {
+          restaurarModoMini(pipWindow);
+          if (!pipWindow.closed) pipWindow.close();
+        }
+        if (ventanaMini === pipWindow) {
+          ventanaMini = null;
+        }
+        console.error("No se pudo abrir el modo mini:", error);
+        mostrarAviso("No se pudo abrir el modo mini");
+      }
+    }
+
+    btnModoMini.addEventListener("click", () => {
+      abrirModoMini();
+    });
+
+    btnMostrarCalculadora.addEventListener("click", () => {
+      if (botonCalculadoraSeMovio) {
+        botonCalculadoraSeMovio = false;
+        return;
+      }
+      const rect = btnMostrarCalculadora.getBoundingClientRect();
+      calculatorWindow.style.transform = "none";
+      calculatorWindow.hidden = false;
+      const maxLeft = Math.max(8, window.innerWidth - calculatorWindow.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - calculatorWindow.offsetHeight - 8);
+      calculatorWindow.style.left = `${Math.min(rect.left, maxLeft)}px`;
+      calculatorWindow.style.top = `${Math.min(rect.top, maxTop)}px`;
+      btnMostrarCalculadora.hidden = true;
+      calculatorWindow.querySelector("input")?.focus();
+    });
+
+    function abrirCalculadoraDesdeHash() {
+      if (window.location.hash === "#calculadora" && calculatorWindow.hidden) {
+        btnMostrarCalculadora.click();
+      }
+    }
+
+    window.addEventListener("hashchange", abrirCalculadoraDesdeHash);
+    abrirCalculadoraDesdeHash();
+  </script>
+</body>
+</html>
