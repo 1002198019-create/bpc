@@ -133,12 +133,7 @@
     }
 
     .table-toolbar {
-      flex: 0 0 42px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 3px 8px;
-      background: var(--surface);
+      display: none;
     }
 
     .table-menu {
@@ -402,7 +397,7 @@
     }
 
     thead tr.top-banner th {
-      padding: 11px 12px;
+      padding: 5px 12px;
       font-size: 12px;
       font-weight: 700;
       color: #ffffff;
@@ -414,6 +409,20 @@
 
     thead th.th-checklist {
       text-align: center;
+    }
+
+    .checklist-heading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .th-checklist .table-menu summary {
+      width: 28px;
+      height: 28px;
+      color: #1e3a8a;
+      font-size: 20px;
     }
 
     thead th.col-group,
@@ -768,7 +777,7 @@
     <div class="app-nav-links">
       <a href="./index.html">Calculadora</a>
       <a href="./formulario.html" aria-current="page">Formulario</a>
-      <a href="./slops.html">Pendientes</a>
+      <a href="./slops.html">Slops</a>
     </div>
   </nav>
   <main class="panel">
@@ -1097,7 +1106,13 @@
       thChecklist.className = "th-checklist";
       thChecklist.colSpan = COLS_POR_TRAMO() + 4;
       thChecklist.scope = "colgroup";
-      thChecklist.textContent = "SPOOL CHECKLIST";
+      const checklistHeading = document.createElement("div");
+      checklistHeading.className = "checklist-heading";
+      const checklistTitle = document.createElement("span");
+      checklistTitle.textContent = "SPOOL CHECKLIST";
+      checklistHeading.appendChild(checklistTitle);
+      checklistHeading.appendChild(menuTabla);
+      thChecklist.appendChild(checklistHeading);
       encabezadoSuperior.appendChild(thChecklist);
 
       // Fila principal de columnas
