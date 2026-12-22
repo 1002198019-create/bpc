@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculadora y formulario</title>
+  <title>Calculadora</title>
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -25,18 +25,65 @@
 
     body {
       margin: 0;
-      min-height: 100dvh;
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
       display: grid;
-      place-items: start center;
+      grid-template-columns: 208px minmax(0, 1fr);
       padding: 0;
+      overflow: hidden;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
     }
 
-    .workspace {
-      width: min(1600px, 100%);
+    .app-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      grid-column: 1;
+      grid-row: 1;
+      width: 208px;
+      height: 100dvh;
+      padding: 20px 12px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .app-nav-title {
+      margin: 0 8px 18px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .app-nav-links {
+      display: grid;
+      gap: 4px;
+    }
+
+    .app-nav a {
+      display: block;
+      padding: 10px 11px;
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .app-nav a:hover,
+    .app-nav a[aria-current="page"] {
+      color: var(--accent-hover);
+      background: #eff6ff;
+    }
+
+    .app-nav a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .panel {
@@ -51,12 +98,13 @@
 
     .calculator-window {
       position: fixed;
-      top: 16px;
-      left: 16px;
+      top: 50%;
+      left: calc(208px + (100vw - 208px) / 2);
       z-index: 10;
       width: min(410px, calc(100vw - 24px));
       max-height: calc(100dvh - 24px);
       overflow: auto;
+      transform: translate(-50%, -50%);
     }
 
     .calculator-header {
@@ -118,7 +166,7 @@
     .btn-show-calculator {
       position: fixed;
       top: 16px;
-      left: 16px;
+      left: 224px;
       z-index: 10;
       width: 42px;
       height: 42px;
@@ -128,7 +176,7 @@
       color: #ffffff;
       background: var(--accent);
       border: 0;
-      border-radius: 8px;
+      border-radius: 50%;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
       cursor: move;
       touch-action: none;
@@ -140,42 +188,6 @@
 
     .btn-show-calculator[hidden] {
       display: none;
-    }
-
-    .btn-install-app {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 9;
-      min-height: 40px;
-      padding: 0 14px;
-      color: #ffffff;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      background: var(--accent);
-      border: 0;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
-      cursor: pointer;
-    }
-
-    .btn-install-app:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-install-app[hidden] {
-      display: none;
-    }
-
-    .form-frame {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      height: 100dvh;
-      min-height: 720px;
-      border: 0;
-      background: transparent;
     }
 
     .header {
@@ -433,38 +445,76 @@
       overflow: hidden;
     }
 
+    body.document-pip .app-nav,
+    body.document-pip #btnMostrarCalculadora {
+      display: none;
+    }
+
+    body.document-pip .calculator-window {
+      left: 8px;
+    }
+
     body.document-pip.calculator-pip .calculator-window {
       position: static;
       width: 100%;
       max-width: 410px;
       max-height: calc(100dvh - 16px);
       overflow: auto;
+      transform: none;
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 700px) {
       body {
-        padding: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
       }
 
-      .panel {
-        padding: 16px;
+      .app-nav {
+        grid-column: 1;
+        grid-row: 1;
+        width: 100%;
+        height: auto;
+        padding: 8px 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
       }
-    }
 
-    @media (max-width: 900px) {
-      .form-frame {
-        height: 850px;
+      .app-nav-title {
+        margin: 0 4px 5px;
+      }
+
+      .app-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+
+      .app-nav a {
+        padding: 7px 9px;
+        font-size: 13px;
+      }
+
+      .calculator-window {
+        top: calc(50% + 28px);
+        left: 50%;
+      }
+
+      .btn-show-calculator {
+        left: 12px;
+        top: 78px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="workspace">
-    <iframe class="form-frame" src="formulario.html?embedded=1" title="Formulario de pasos por spool"></iframe>
-  </div>
-
-  <button id="btnInstalarApp" class="btn-install-app" type="button" hidden>Instalar app</button>
-
+  <nav class="app-nav" aria-label="Navegación principal">
+    <p class="app-nav-title">BPC herramientas</p>
+    <div class="app-nav-links">
+      <a href="./index.html" aria-current="page">Calculadora</a>
+      <a href="./formulario.html">Formulario</a>
+      <a href="./slops.html">Pendientes</a>
+    </div>
+  </nav>
   <main id="calculatorWindow" class="panel calculator-window">
       <div id="calculatorHeader" class="header calculator-header">
         <span class="label">Valor o expresión (Tab cambia · Enter copia)</span>
@@ -639,46 +689,22 @@
     const btnCerrarCalculadora = document.getElementById("btnCerrarCalculadora");
     const btnMostrarCalculadora = document.getElementById("btnMostrarCalculadora");
     const btnModoMini = document.getElementById("btnModoMini");
-    const btnInstalarApp = document.getElementById("btnInstalarApp");
-
     let ultimoRedondeo = null;
     let timerCopiado = null;
     let timerAviso = null;
     let ventanaMini = null;
     let ocultarAlCerrarMini = false;
-    let solicitudInstalacion = null;
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      solicitudInstalacion = event;
-      btnInstalarApp.hidden = false;
-    });
-
-    btnInstalarApp.addEventListener("click", async () => {
-      if (!solicitudInstalacion) return;
-
-      const solicitud = solicitudInstalacion;
-      solicitudInstalacion = null;
-      btnInstalarApp.hidden = true;
-      await solicitud.prompt();
-      await solicitud.userChoice;
-    });
-
-    window.addEventListener("appinstalled", () => {
-      solicitudInstalacion = null;
-      btnInstalarApp.hidden = true;
-    });
-
+    const admitePictureInPicture = window.isSecureContext &&
+      typeof window.documentPictureInPicture?.requestWindow === "function";
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./service-worker.js").catch((error) => {
         console.error("No se pudo registrar el service worker:", error);
       });
     }
 
-    if (!("documentPictureInPicture" in window)) {
-      btnModoMini.disabled = true;
-      btnModoMini.title = "Tu navegador no admite el modo mini";
-      btnModoMini.setAttribute("aria-label", "Tu navegador no admite el modo mini");
+    if (!admitePictureInPicture) {
+      btnModoMini.title = "Abrir calculadora en una ventana aparte";
+      btnModoMini.setAttribute("aria-label", "Abrir calculadora en una ventana aparte");
     }
 
     function mostrarAviso(texto) {
@@ -866,15 +892,16 @@
     async function copiarResultado() {
       if (!ultimoRedondeo) return;
 
+      const calculatorDocument = calculatorWindow.ownerDocument;
       try {
-        await navigator.clipboard.writeText(ultimoRedondeo);
+        await calculatorDocument.defaultView.navigator.clipboard.writeText(ultimoRedondeo);
       } catch {
-        const temp = document.createElement("textarea");
+        const temp = calculatorDocument.createElement("textarea");
         temp.value = ultimoRedondeo;
-        document.body.appendChild(temp);
+        calculatorDocument.body.appendChild(temp);
         temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
+        calculatorDocument.execCommand("copy");
+        calculatorDocument.body.removeChild(temp);
       }
 
       btnCopiar.textContent = "Copiado";
@@ -899,6 +926,7 @@
       if (ventanaMini || event.button !== 0 || event.target.closest("button")) return;
 
       const rect = calculatorWindow.getBoundingClientRect();
+      calculatorWindow.style.transform = "none";
       desplazamientoX = event.clientX - rect.left;
       desplazamientoY = event.clientY - rect.top;
       pointerIdActivo = event.pointerId;
@@ -1002,12 +1030,22 @@
       btnModoMini.setAttribute("aria-label", "Abrir calculadora en modo mini");
     }
 
-    async function abrirModoMini() {
-      if (!("documentPictureInPicture" in window)) {
-        mostrarAviso("Tu navegador no admite el modo mini");
-        return;
-      }
+    function mostrarCalculadoraEnVentana(miniWindow) {
+      miniWindow.addEventListener("pagehide", () => {
+        restaurarModoMini(miniWindow);
+      }, { once: true });
+      document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach((hoja) => {
+        miniWindow.document.head.appendChild(hoja.cloneNode(true));
+      });
+      miniWindow.document.title = document.title;
+      miniWindow.document.body.classList.add("document-pip", "calculator-pip");
+      miniWindow.document.body.appendChild(calculatorWindow);
+      btnModoMini.title = "Volver a la pestaña";
+      btnModoMini.setAttribute("aria-label", "Volver a la pestaña");
+      ventanaMini = miniWindow;
+    }
 
+    async function abrirModoMini() {
       if (ventanaMini) {
         ventanaMini.close();
         return;
@@ -1015,20 +1053,22 @@
 
       let pipWindow = null;
       try {
-        pipWindow = await window.documentPictureInPicture.requestWindow(
-          { width: 430, height: 540 }
-        );
-        pipWindow.addEventListener("pagehide", () => {
-          restaurarModoMini(pipWindow);
-        });
-        document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach((hoja) => {
-          pipWindow.document.head.appendChild(hoja.cloneNode(true));
-        });
-        pipWindow.document.body.classList.add("document-pip", "calculator-pip");
-        pipWindow.document.body.appendChild(calculatorWindow);
-        btnModoMini.title = "Volver a la pestaña";
-        btnModoMini.setAttribute("aria-label", "Volver a la pestaña");
-        ventanaMini = pipWindow;
+        if (admitePictureInPicture) {
+          pipWindow = await window.documentPictureInPicture.requestWindow(
+            { width: 430, height: 540 }
+          );
+        } else {
+          pipWindow = window.open(
+            "about:blank",
+            "calculadora-mini",
+            "popup=yes,width=430,height=540,resizable=yes"
+          );
+          if (!pipWindow) {
+            mostrarAviso("Permite las ventanas emergentes para abrir el modo mini");
+            return;
+          }
+        }
+        mostrarCalculadoraEnVentana(pipWindow);
       } catch (error) {
         if (pipWindow) {
           restaurarModoMini(pipWindow);
@@ -1052,6 +1092,7 @@
         return;
       }
       const rect = btnMostrarCalculadora.getBoundingClientRect();
+      calculatorWindow.style.transform = "none";
       calculatorWindow.hidden = false;
       const maxLeft = Math.max(8, window.innerWidth - calculatorWindow.offsetWidth - 8);
       const maxTop = Math.max(8, window.innerHeight - calculatorWindow.offsetHeight - 8);

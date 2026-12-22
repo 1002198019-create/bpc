@@ -47,97 +47,275 @@
 
     body {
       margin: 0;
+      width: 100%;
+      height: 100dvh;
       min-height: 100dvh;
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      place-items: start center;
-      padding: 28px 20px;
+      grid-template-columns: 208px minmax(0, 1fr);
+      padding: 0;
+      overflow: hidden;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
     }
 
+    .app-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      grid-column: 1;
+      grid-row: 1;
+      width: 208px;
+      height: 100dvh;
+      padding: 20px 12px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .app-nav-title {
+      margin: 0 8px 18px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .app-nav-links {
+      display: grid;
+      gap: 4px;
+    }
+
+    .app-nav a {
+      display: block;
+      padding: 10px 11px;
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .app-nav a:hover,
+    .app-nav a[aria-current="page"] {
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .app-nav a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     body.embedded {
-      place-items: start center;
-      padding: 0;
+      display: block;
+    }
+
+    body.embedded .app-nav {
+      display: none;
     }
 
     .panel {
+      grid-column: 2;
+      grid-row: 1;
       width: 100%;
+      height: 100dvh;
       min-width: 0;
-      max-width: 1280px;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 8px 28px rgba(23, 32, 51, 0.07);
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
     }
 
-    .header {
+    .table-toolbar {
+      flex: 0 0 42px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      justify-content: flex-end;
+      padding: 3px 8px;
+      background: var(--surface);
     }
 
-    .title {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    .table-menu {
+      position: relative;
     }
 
-    .btn {
+    .table-menu summary {
+      width: 36px;
       height: 36px;
-      padding: 0 14px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #ffffff;
-      background: var(--accent);
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      background: #1e40af;
-      border-color: #1e40af;
-    }
-
-    .btn-clear-table {
-      color: #b42318;
+      display: grid;
+      place-items: center;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
       background: #ffffff;
-      border-color: #fecaca;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
     }
 
-    .btn-clear-table:hover:not(:disabled) {
-      color: #991b1b;
+    .table-menu summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .table-menu summary:hover,
+    .table-menu[open] summary {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .table-menu-actions {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 10;
+      min-width: 170px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(23, 32, 51, 0.16);
+    }
+
+    .table-menu-actions button {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--text);
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .table-menu-actions button:hover {
+      background: #eff6ff;
+    }
+
+    .table-menu-actions .menu-action-danger {
+      color: #b42318;
+    }
+
+    .table-menu-actions .menu-action-danger:hover {
       background: #fef2f2;
-      border-color: #f87171;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .table-wrap {
       width: 100%;
+      flex: 1;
       min-width: 0;
+      min-height: 0;
       max-width: 100%;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
+      overflow: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
       position: relative;
       cursor: crosshair;
       background: var(--surface);
+    }
+
+    .step-image-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .step-image-overlay[hidden] {
+      display: none;
+    }
+
+    .step-image-preview {
+      position: relative;
+      width: 70vw;
+      height: 70vh;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgba(23, 32, 51, 0.2);
+    }
+
+    .step-image-content {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(1);
+      transform-origin: center;
+      transition: transform 0.12s ease-out;
+      cursor: zoom-in;
+    }
+
+    .step-image-content.is-zoomed {
+      cursor: zoom-out;
+    }
+
+    .step-image-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.75);
+      font: inherit;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .step-image-error {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--text);
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .step-image-error[hidden] {
+      display: none;
+    }
+
+    .step-description {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-image-button {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      color: var(--accent);
+      background: #ffffff;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .step-image-button:hover {
+      background: #eff6ff;
     }
 
     .table-crosshair {
@@ -177,6 +355,7 @@
     table {
       width: max-content;
       min-width: 100%;
+      height: 100%;
       border-collapse: collapse;
     }
 
@@ -211,7 +390,7 @@
     thead th.col-step,
     tbody td.col-step {
       position: sticky;
-      left: 94px;
+      left: 80px;
       z-index: 2;
       background: #ffffff;
     }
@@ -288,9 +467,9 @@
 
     thead th.col-num,
     tbody td.col-num {
-      width: 58px;
-      min-width: 58px;
-      max-width: 58px;
+      width: 44px;
+      min-width: 44px;
+      max-width: 44px;
       text-align: center;
       color: #475569;
       font-weight: 700;
@@ -527,8 +706,8 @@
       vertical-align: middle;
     }
 
-    .btn:focus-visible,
-    .btn-clear-table:focus-visible,
+    .table-menu summary:focus-visible,
+    .table-menu-actions button:focus-visible,
     .btn-add-column:focus-visible,
     .btn-remove-column:focus-visible,
     .spool-input:focus-visible,
@@ -542,29 +721,65 @@
       transform: scale(1.12);
     }
 
-    @media (max-width: 640px) {
-      body {
-        padding: 12px;
+    @media (max-width: 700px) {
+      body:not(.embedded) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
       }
 
-      .panel {
-        padding: 12px;
+      .app-nav {
+        grid-column: 1;
+        grid-row: 1;
+        width: 100%;
+        height: auto;
+        padding: 8px 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
       }
 
-      .title {
-        font-size: 17px;
+      .app-nav-title {
+        margin: 0 4px 5px;
+      }
+
+      .app-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+
+      .app-nav a {
+        padding: 7px 9px;
+        font-size: 13px;
+      }
+
+      body:not(.embedded) .panel {
+        grid-column: 1;
+        grid-row: 2;
+        height: 100%;
+        min-height: 0;
       }
     }
+
   </style>
 </head>
 <body>
+  <nav class="app-nav" aria-label="Navegación principal">
+    <p class="app-nav-title">BPC herramientas</p>
+    <div class="app-nav-links">
+      <a href="./index.html">Calculadora</a>
+      <a href="./formulario.html" aria-current="page">Formulario</a>
+      <a href="./slops.html">Pendientes</a>
+    </div>
+  </nav>
   <main class="panel">
-    <div class="header">
-      <h1 class="title">Pasos a seguir</h1>
-      <div class="header-actions">
-        <button id="btnLimpiarTabla" class="btn btn-clear-table" type="button" title="Borrar casillas y nombres manuales de spools, conservando las columnas">Limpiar</button>
-        <button id="btnDescargar" class="btn" type="button">Descargar</button>
-      </div>
+    <div class="table-toolbar">
+      <details id="menuTabla" class="table-menu">
+        <summary title="Más opciones" aria-label="Más opciones">⋮</summary>
+        <div class="table-menu-actions">
+          <button id="btnLimpiarTabla" class="menu-action-danger" type="button" title="Borrar casillas y nombres manuales de spools, conservando las columnas">Limpiar tabla</button>
+          <button id="btnDescargar" type="button">Descargar tabla</button>
+        </div>
+      </details>
     </div>
 
     <div class="table-wrap">
@@ -578,10 +793,23 @@
       </table>
     </div>
   </main>
+  <div id="stepImageOverlay" class="step-image-overlay" role="dialog" aria-modal="true" aria-label="Imagen de referencia del paso 1" hidden>
+    <div id="stepImagePreview" class="step-image-preview">
+      <img id="stepImageContent" class="step-image-content" alt="Imagen de referencia del paso 1" draggable="false" hidden />
+      <div id="stepImageError" class="step-image-error" role="alert" hidden></div>
+      <button id="stepImageClose" class="step-image-close" type="button" aria-label="Cerrar imagen">&times;</button>
+    </div>
+  </div>
 
   <script>
     if (new URLSearchParams(window.location.search).has("embedded")) {
       document.body.classList.add("embedded");
+    }
+
+    if ("indexedDB" in window) {
+      indexedDB.deleteDatabase("formulario_pasos_spool_pdf");
+      indexedDB.deleteDatabase("bpc_pdf_upload");
+      indexedDB.deleteDatabase("bpc_pdf_comparison");
     }
 
     const STORAGE_KEY = "formulario_pasos_spool_v4";
@@ -653,8 +881,74 @@
     const cuerpoTabla = document.getElementById("cuerpoTabla");
     const btnDescargar = document.getElementById("btnDescargar");
     const btnLimpiarTabla = document.getElementById("btnLimpiarTabla");
+    const menuTabla = document.getElementById("menuTabla");
     const tableWrap = document.querySelector(".table-wrap");
     const tableCrosshair = document.getElementById("tableCrosshair");
+    const stepImageOverlay = document.getElementById("stepImageOverlay");
+    const stepImagePreview = document.getElementById("stepImagePreview");
+    const stepImageContent = document.getElementById("stepImageContent");
+    const stepImageError = document.getElementById("stepImageError");
+    const stepImageClose = document.getElementById("stepImageClose");
+    let imagenAmpliada = false;
+    let botonAbrirImagen = null;
+
+    menuTabla.addEventListener("click", (event) => {
+      if (event.target.closest(".table-menu-actions button")) {
+        menuTabla.open = false;
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!menuTabla.contains(event.target)) menuTabla.open = false;
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") menuTabla.open = false;
+    });
+
+    stepImageContent.addEventListener("load", () => {
+      stepImageError.hidden = true;
+      stepImageContent.hidden = false;
+    });
+
+    stepImageContent.addEventListener("error", () => {
+      stepImageContent.hidden = true;
+      stepImageError.hidden = false;
+    });
+
+    function cerrarImagenPaso() {
+      stepImageOverlay.hidden = true;
+      imagenAmpliada = false;
+      stepImageContent.classList.remove("is-zoomed");
+      stepImageContent.style.transform = "scale(1)";
+      if (botonAbrirImagen) botonAbrirImagen.focus();
+    }
+
+    function actualizarZoomImagen(event) {
+      const rect = stepImagePreview.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+      stepImageContent.style.transformOrigin = `${(x / rect.width) * 100}% ${(y / rect.height) * 100}%`;
+      stepImageContent.style.transform = "scale(2)";
+    }
+
+    stepImagePreview.addEventListener("mousemove", (event) => {
+      if (imagenAmpliada && event.target === stepImageContent) actualizarZoomImagen(event);
+    });
+    stepImagePreview.addEventListener("click", (event) => {
+      if (event.target !== stepImageContent) return;
+      imagenAmpliada = !imagenAmpliada;
+      stepImageContent.classList.toggle("is-zoomed", imagenAmpliada);
+      if (imagenAmpliada) actualizarZoomImagen(event);
+      else stepImageContent.style.transform = "scale(1)";
+    });
+    stepImageClose.addEventListener("click", cerrarImagenPaso);
+    stepImageOverlay.addEventListener("click", (event) => {
+      if (event.target === stepImageOverlay) cerrarImagenPaso();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !stepImageOverlay.hidden) cerrarImagenPaso();
+    });
 
     tableWrap.addEventListener("mousemove", (event) => {
       tableCrosshair.style.setProperty("--cross-x", `${event.clientX}px`);
@@ -951,6 +1245,7 @@
         } else if (esInicioDrawing) {
           const tdDrawingGroup = document.createElement("td");
           tdDrawingGroup.className = "col-group group-drawing-cell";
+          tdDrawingGroup.rowSpan = PASOS.length - PASOS_ISOMETRICO - PASOS_SPOOL;
           const spanDrawing = document.createElement("span");
           spanDrawing.className = "vertical-text";
           spanDrawing.textContent = "DRAWING";
@@ -965,7 +1260,43 @@
 
         const tdStep = document.createElement("td");
         tdStep.className = "col-step";
-        tdStep.textContent = texto;
+        const stepDescription = document.createElement("div");
+        stepDescription.className = "step-description";
+        const stepLabel = document.createElement("span");
+        stepLabel.textContent = texto;
+        stepDescription.appendChild(stepLabel);
+        const btnImagen = document.createElement("button");
+        btnImagen.type = "button";
+        btnImagen.className = "step-image-button";
+        btnImagen.textContent = "Ver foto";
+        btnImagen.title = `Ver imagen de referencia del paso ${pasoNum}`;
+        btnImagen.setAttribute("aria-label", `Ver imagen de referencia del paso ${pasoNum}`);
+        btnImagen.addEventListener("click", () => {
+          botonAbrirImagen = btnImagen;
+          imagenAmpliada = false;
+          stepImageContent.classList.remove("is-zoomed");
+          stepImageContent.style.transform = "scale(1)";
+          stepImageError.hidden = true;
+          stepImageOverlay.hidden = false;
+
+          const rutaImagen = `./fotos/${pasoNum}.png`;
+          stepImageError.textContent = `No se pudo cargar fotos/${pasoNum}.png. Verifica que el archivo exista.`;
+          stepImageOverlay.setAttribute("aria-label", `Imagen de referencia del paso ${pasoNum}`);
+          stepImageContent.alt = `Imagen de referencia del paso ${pasoNum}`;
+          if (stepImageContent.src.endsWith(rutaImagen) && stepImageContent.complete) {
+            if (stepImageContent.naturalWidth > 0) {
+              stepImageContent.hidden = false;
+            } else {
+              stepImageError.hidden = false;
+            }
+          } else {
+            stepImageContent.hidden = false;
+            stepImageContent.src = rutaImagen;
+          }
+          stepImageClose.focus();
+        });
+        stepDescription.appendChild(btnImagen);
+        tdStep.appendChild(stepDescription);
         tr.appendChild(tdStep);
 
         let marcadosEnTramo = 0;
