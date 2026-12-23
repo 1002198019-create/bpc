@@ -90,7 +90,7 @@
       grid-row: 1;
       width: min(1120px, 100%);
       margin: 0 auto;
-      padding: 20px 16px 24px;
+      padding: 20px 16px 48px;
     }
 
     .topline {
@@ -397,6 +397,315 @@
 
     .formula .separator { color: #a0aabc; }
 
+    .trig-card {
+      margin-top: 12px;
+      padding: 12px;
+      overflow: visible;
+      background:
+        radial-gradient(circle at 50% 100%, rgba(49,95,232,.07), transparent 55%),
+        var(--surface);
+    }
+
+    .trig-layout {
+      display: grid;
+      grid-template-columns: minmax(210px, .58fr) minmax(0, 1.42fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .trig-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      align-content: start;
+    }
+
+    .trig-mode { grid-column: 1 / -1; }
+
+    .trig-unit {
+      grid-column: 1 / -1;
+    }
+
+    .trig-field label {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .trig-results {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      align-content: start;
+    }
+
+    .trig-visual {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      min-height: 0;
+      padding: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(49,95,232,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(49,95,232,.025) 1px, transparent 1px),
+        #fbfcff;
+      background-size: 20px 20px;
+      border: 1px solid #edf0f6;
+      border-radius: 12px;
+    }
+
+    .trig-stage {
+      position: relative;
+      width: min(100%, 700px);
+      aspect-ratio: 490 / 275;
+    }
+
+    .trig-svg {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .trig-svg text {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      fill: #465875;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .trig-svg .trig-angle-text {
+      fill: #315fe8;
+      font-size: 15px;
+      paint-order: stroke;
+      stroke: #fff;
+      stroke-width: 5px;
+      stroke-linejoin: round;
+    }
+
+    .trig-svg .trig-side-text {
+      fill: #172033;
+      font-size: 12px;
+    }
+
+    .trig-svg .trig-point-label {
+      fill: #315fe8;
+      font-size: 18px;
+    }
+
+    .trig-hint {
+      min-height: 1.2em;
+      margin: 6px 0 0;
+      color: #68758a;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .trig-side-input {
+      position: absolute;
+      z-index: 3;
+      width: clamp(72px, 11vw, 100px);
+      height: clamp(30px, 4vw, 36px);
+      padding: 1px 2px;
+      text-align: center;
+      color: #172033;
+      background: #fff;
+      border: 2px solid #315fe8;
+      border-radius: 10px;
+      outline: 0;
+      font: 700 clamp(9px, 1.3vw, 11px) ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px rgba(49, 95, 232, .12);
+    }
+
+    #trig-b {
+      left: 46.95%;
+      top: 85.45%;
+      transform: translate(-50%, -50%);
+    }
+
+    #trig-a {
+      left: 17.35%;
+      top: 52.7%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    #trig-c {
+      left: 46.95%;
+      top: 52.7%;
+      transform: translate(-50%, -50%) rotate(32deg);
+    }
+
+    .trig-side-input:focus {
+      border-color: #2448bd;
+      box-shadow: 0 0 0 3px rgba(49, 95, 232, .13);
+    }
+
+    .trig-angle-field {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      width: clamp(76px, 10vw, 94px);
+      height: 32px;
+      padding: 0 4px;
+      background: #fff;
+      border: 1.5px solid #8da6ed;
+      border-radius: 9px;
+      box-shadow: 0 3px 10px rgba(49, 95, 232, .1);
+      transform: translate(-50%, -50%);
+    }
+
+    .trig-angle-field:focus-within {
+      border-color: #315fe8;
+      box-shadow: 0 0 0 3px rgba(49, 95, 232, .12);
+    }
+
+    .trig-angle-input {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      color: #172033;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font: 700 clamp(9px, 1.3vw, 11px) ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .trig-angle-field span {
+      color: #68758a;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    #trig-angle-A { left: 76%; top: 62%; }
+    #trig-angle-B { left: 26%; top: 14%; }
+
+    .trig-unit-inline {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      z-index: 2;
+      width: 72px;
+      height: 36px;
+      border: 1px solid #dce3ef;
+      border-radius: 8px;
+      background: #fff;
+      color: #465875;
+      font: 700 12px ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .trig-visual { position: relative; }
+
+    .trig-calculate {
+      display: block;
+      margin: 8px auto 0;
+      padding: 8px 18px;
+      color: #fff;
+      background: var(--blue);
+      border: 0;
+      border-radius: 8px;
+      font: 700 13px ui-sans-serif, system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    .trig-calculate:hover:not(:disabled) { background: var(--blue-dark); }
+    .trig-calculate:disabled { opacity: .45; cursor: not-allowed; }
+
+    .trig-exact-values {
+      margin: 8px 4px 0;
+      padding-top: 7px;
+      border-top: 1px solid #edf0f6;
+    }
+
+    .trig-exact-heading {
+      margin: 0 0 5px;
+      color: #68758a;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .trig-exact-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .trig-exact-item {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      color: #68758a;
+      font-size: 10px;
+    }
+
+    .trig-exact-item output {
+      overflow-wrap: anywhere;
+      color: #273650;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trig-result,
+    .ratio-box {
+      min-width: 0;
+      padding: 7px;
+      background: #f8faff;
+      border: 1px solid #e7ecf5;
+      border-radius: 10px;
+    }
+
+    .trig-result span,
+    .ratio-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .trig-result strong,
+    .ratio-box strong {
+      display: block;
+      margin-top: 3px;
+      font-size: clamp(13px, 1.5vw, 16px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ratio-box strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .trig-results > .trig-result,
+    .trig-results > .ratio-grid {
+      display: none;
+    }
+
+    .trig-error {
+      grid-column: 1 / -1;
+      min-height: 0;
+      margin: 0;
+      color: #b42318;
+      font-size: 11px;
+    }
+
     @media (max-width: 760px) {
       body {
         display: block;
@@ -416,17 +725,35 @@
       .app-nav-links { display: flex; flex-wrap: wrap; gap: 3px; }
       .app-nav a { padding: 7px 9px; font-size: 13px; }
 
-      .page { padding: 14px 10px 20px; }
+      .page { padding: 14px 10px 36px; }
       .topline { margin-bottom: 12px; }
       .workspace { grid-template-columns: 1fr; }
       .controls { padding: 14px; }
       .visual-card { min-height: 0; }
       .diagram { height: 230px; }
+      .trig-layout { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 420px) {
       .controls, .visual-card { padding: 12px; }
       .diagram { height: 190px; }
+      .trig-exact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .trig-side-input {
+        width: 66px;
+        height: 28px;
+        font-size: 8px;
+      }
+
+      .trig-angle-field {
+        width: 74px;
+        height: 28px;
+        padding: 0 3px;
+      }
+
+      .trig-angle-input { font-size: 8px; }
+      .trig-angle-field span { font-size: 9px; }
+      #trig-angle-A { left: 80%; top: 66%; }
+      #trig-angle-B { left: 24%; top: 16%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -467,12 +794,12 @@
         <div class="field">
           <label for="slope">Pendiente</label>
           <div class="input-wrap" id="slopeWrap">
-            <input id="slope" type="text" inputmode="decimal" value="0,6" autocomplete="off" aria-describedby="slope-error" />
+            <input id="slope" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="slope-error" />
             <button class="clear-input" id="clearSlope" type="button" aria-label="Limpiar pendiente" title="Limpiar campo" hidden>×</button>
             <span class="input-suffix">%</span>
           </div>
           <div class="quick-values" aria-label="Valores frecuentes">
-            <button type="button" data-slope="0.6" aria-pressed="true">0.6 %</button>
+            <button type="button" data-slope="0.6" aria-pressed="false">0.6 %</button>
             <button type="button" data-slope="1" aria-pressed="false">1 %</button>
             <button type="button" data-slope="2" aria-pressed="false">2 %</button>
             <button type="button" data-slope="5" aria-pressed="false">5 %</button>
@@ -572,6 +899,64 @@
       <span class="separator">·</span>
       <strong>Desnivel = distancia × pendiente ÷ 100</strong>
     </div>
+
+    <section class="card trig-card" aria-label="Calculadora trigonométrica">
+      <div class="trig-results" aria-live="polite">
+        <div class="trig-visual">
+          <select id="trig-unit-select" class="trig-unit-inline" aria-label="Unidad de longitud">
+            <option value="mm" selected>mm</option>
+            <option value="cm">cm</option>
+            <option value="m">m</option>
+          </select>
+          <div class="trig-stage">
+            <svg class="trig-svg" viewBox="45 0 490 275" role="img" aria-labelledby="trig-diagram-title trig-diagram-desc">
+              <title id="trig-diagram-title">Triángulo rectángulo calculado</title>
+              <desc id="trig-diagram-desc">Los catetos, la hipotenusa y los ángulos se muestran sobre el triángulo.</desc>
+              <defs>
+                <linearGradient id="trigTriangleFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#edf2ff" />
+                  <stop offset="1" stop-color="#dbe5ff" />
+                </linearGradient>
+              </defs>
+              <path d="M130 235H420V235L130 55Z" fill="url(#trigTriangleFill)" stroke="#315fe8" stroke-width="3" stroke-linejoin="round" />
+              <path d="M130 205H160V235" fill="none" stroke="#315fe8" stroke-width="2" />
+
+              <circle cx="130" cy="235" r="4" fill="#315fe8" />
+              <circle cx="420" cy="235" r="4" fill="#315fe8" />
+              <circle cx="130" cy="55" r="4" fill="#315fe8" />
+
+              <text x="130" y="255" text-anchor="middle" class="trig-point-label">C</text>
+              <text x="420" y="255" text-anchor="middle" class="trig-point-label">A</text>
+              <text x="112" y="58" text-anchor="end" class="trig-point-label">B</text>
+              <text x="155" y="223" text-anchor="start" class="trig-angle-text" id="trig-visual-C">C = 90°</text>
+            </svg>
+            <input id="trig-b" class="trig-side-input" type="text" inputmode="decimal" value="0" aria-label="Cateto b" />
+            <input id="trig-a" class="trig-side-input" type="text" inputmode="decimal" value="0" aria-label="Cateto a" />
+            <input id="trig-c" class="trig-side-input" type="text" inputmode="decimal" value="0" aria-label="Hipotenusa c" />
+            <label class="trig-angle-field" id="trig-angle-A">
+              <input class="trig-angle-input" id="trig-A" type="text" inputmode="decimal" value="0" aria-label="Ángulo A en grados" />
+              <span>°</span>
+            </label>
+            <label class="trig-angle-field" id="trig-angle-B">
+              <input class="trig-angle-input" id="trig-B" type="text" inputmode="decimal" value="0" aria-label="Ángulo B en grados" />
+              <span>°</span>
+            </label>
+          </div>
+        </div>
+        <p class="trig-hint" id="trig-hint" aria-live="polite">Ingresa al menos dos valores</p>
+        <button class="trig-calculate" id="trig-calculate" type="button" disabled>Calcular</button>
+        <div class="trig-exact-values" aria-label="Valores reales sin redondear">
+          <p class="trig-exact-heading">Valores reales (sin redondear)</p>
+          <div class="trig-exact-grid">
+            <span class="trig-exact-item">Cateto a<output id="trig-exact-a">—</output></span>
+            <span class="trig-exact-item">Cateto b<output id="trig-exact-b">—</output></span>
+            <span class="trig-exact-item">Hipotenusa c<output id="trig-exact-c">—</output></span>
+            <span class="trig-exact-item">Ángulo A<output id="trig-exact-A">—</output></span>
+            <span class="trig-exact-item">Ángulo B<output id="trig-exact-B">—</output></span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -650,6 +1035,258 @@
         ? `Ángulo copiado: ${value}`
         : `No se pudo copiar. Ángulo: ${value}`;
     }
+
+    const trigAInput = document.getElementById("trig-a");
+    const trigBInput = document.getElementById("trig-b");
+    const trigCInput = document.getElementById("trig-c");
+    const trigAngleAInput = document.getElementById("trig-A");
+    const trigAngleBInput = document.getElementById("trig-B");
+    const trigUnit = document.getElementById("trig-unit-select");
+    const trigCalculateButton = document.getElementById("trig-calculate");
+    const trigInputs = [trigAInput, trigBInput, trigCInput, trigAngleAInput, trigAngleBInput];
+    let trigKnownInputs = [];
+    let trigDerivedInputs = [];
+    let trigCalculationRequested = false;
+
+    function readPositiveValue(input) {
+      if (input.dataset.exactValue !== undefined) {
+        const exactValue = Number(input.dataset.exactValue);
+        return Number.isFinite(exactValue) && exactValue > 0 ? exactValue : null;
+      }
+      const value = input.value.trim().replace(",", ".");
+      const number = Number(value);
+      return value && Number.isFinite(number) && number > 0 ? number : null;
+    }
+
+    function formatSide(value) {
+      return String(Math.round(value));
+    }
+
+    function formatTrigAngle(value) {
+      return formatNumber(value, 1).replace(",", ".");
+    }
+
+    function setTrigFieldValue(input, value) {
+      input.value = value;
+      input.setAttribute("value", value);
+    }
+
+    function renderTrigExactValues() {
+      [
+        ["a", "trig-a", false],
+        ["b", "trig-b", false],
+        ["c", "trig-c", false],
+        ["A", "trig-A", true],
+        ["B", "trig-B", true]
+      ].forEach(([key, id, isAngle]) => {
+        const value = readPositiveValue(document.getElementById(id));
+        document.getElementById(`trig-exact-${key}`).textContent = value === null
+          ? "—"
+          : `${String(value)}${isAngle ? "°" : ` ${trigUnit.value}`}`;
+      });
+    }
+
+    function updateTrig(changedInput) {
+      const changedId = changedInput && changedInput.id;
+      if (changedId) {
+        delete changedInput.dataset.exactValue;
+        if (trigDerivedInputs.includes(changedId)) {
+          const otherKnownInput = trigKnownInputs[trigKnownInputs.length - 1];
+          trigInputs.forEach((input) => {
+            if (input.id !== changedId && input.id !== otherKnownInput) {
+              setTrigFieldValue(input, "0");
+              delete input.dataset.exactValue;
+            }
+          });
+          trigKnownInputs = otherKnownInput ? [otherKnownInput, changedId] : [changedId];
+        } else {
+          trigDerivedInputs.forEach((id) => {
+            if (id !== changedId) {
+              const derivedInput = document.getElementById(id);
+              setTrigFieldValue(derivedInput, "0");
+              delete derivedInput.dataset.exactValue;
+            }
+          });
+          trigKnownInputs = trigKnownInputs.filter((id) => id !== changedId);
+          trigKnownInputs.push(changedId);
+          while (trigKnownInputs.length > 2) {
+            const discardedId = trigKnownInputs.shift();
+            const discardedInput = document.getElementById(discardedId);
+            setTrigFieldValue(discardedInput, "0");
+            delete discardedInput.dataset.exactValue;
+          }
+        }
+
+        trigDerivedInputs = [];
+        if (readPositiveValue(changedInput) === null) {
+          trigKnownInputs = trigKnownInputs.filter((id) => id !== changedId);
+        }
+      }
+
+      const values = {};
+      trigKnownInputs.forEach((id) => {
+        values[id] = readPositiveValue(document.getElementById(id));
+      });
+
+      const setCalculated = (id, value) => {
+        const input = document.getElementById(id);
+        input.dataset.exactValue = String(value);
+        setTrigFieldValue(input, id === "trig-A" || id === "trig-B"
+          ? formatTrigAngle(value)
+          : formatSide(value));
+        trigDerivedInputs.push(id);
+      };
+
+      const setHint = (message) => {
+        document.getElementById("trig-hint").textContent = message;
+        renderTrigExactValues();
+      };
+
+      trigCalculateButton.disabled = trigKnownInputs.length < 2
+        || trigKnownInputs.some((id) => readPositiveValue(document.getElementById(id)) === null);
+      if (!trigCalculationRequested) {
+        setHint(trigKnownInputs.length >= 2
+          ? "Pulsa Calcular para ver los resultados"
+          : "Ingresa al menos dos valores");
+        return;
+      }
+
+      if (trigKnownInputs.length === 0) {
+        setHint("Ingresa dos lados o un lado y un ángulo");
+        return;
+      }
+
+      if (Object.values(values).some((value) => value === null)) {
+        trigKnownInputs = trigKnownInputs.filter((id) => values[id] !== null);
+        setHint("Ingresa valores mayores que cero");
+        return;
+      }
+
+      let a = values["trig-a"];
+      let b = values["trig-b"];
+      let c = values["trig-c"];
+      let A = values["trig-A"];
+      let B = values["trig-B"];
+
+      if (trigKnownInputs.length === 1) {
+        if (A !== undefined) {
+          B = 90 - A;
+          if (B <= 0) {
+            setHint("El ángulo debe estar entre 0° y 90°");
+            return;
+          }
+          setCalculated("trig-B", B);
+          setHint("Ingresa un lado para calcular las longitudes");
+        } else if (B !== undefined) {
+          A = 90 - B;
+          if (A <= 0) {
+            setHint("El ángulo debe estar entre 0° y 90°");
+            return;
+          }
+          setCalculated("trig-A", A);
+          setHint("Ingresa un lado para calcular las longitudes");
+        } else {
+          setHint("Ingresa otro lado o un ángulo");
+          return;
+        }
+      } else if (trigKnownInputs.every((id) => id === "trig-A" || id === "trig-B")) {
+        if (A <= 0 || A >= 90 || B <= 0 || B >= 90 || Math.abs(A + B - 90) > 0.1) {
+          setHint("Los ángulos A y B deben sumar 90°");
+          return;
+        }
+        setHint("Ingresa un lado para calcular las longitudes");
+      } else if (A !== undefined || B !== undefined) {
+        const angle = A !== undefined ? A : B;
+        if (angle <= 0 || angle >= 90) {
+          setHint("El ángulo debe estar entre 0° y 90°");
+          return;
+        }
+
+        const usingA = A !== undefined;
+        if (usingA) B = 90 - angle;
+        else A = 90 - angle;
+
+        const knownSideId = trigKnownInputs.find((id) => id === "trig-a" || id === "trig-b" || id === "trig-c");
+        const sideValue = values[knownSideId];
+        const radians = angle * Math.PI / 180;
+        if (usingA) {
+          if (knownSideId === "trig-a") {
+            a = sideValue; b = a / Math.tan(radians); c = a / Math.sin(radians);
+          } else if (knownSideId === "trig-b") {
+            b = sideValue; a = b * Math.tan(radians); c = b / Math.cos(radians);
+          } else {
+            c = sideValue; a = c * Math.sin(radians); b = c * Math.cos(radians);
+          }
+        } else if (knownSideId === "trig-a") {
+          a = sideValue; b = a * Math.tan(radians); c = a / Math.cos(radians);
+        } else if (knownSideId === "trig-b") {
+          b = sideValue; a = b / Math.tan(radians); c = b / Math.sin(radians);
+        } else {
+          c = sideValue; b = c * Math.sin(radians); a = c * Math.cos(radians);
+        }
+
+        [ ["trig-a", a], ["trig-b", b], ["trig-c", c] ].forEach(([id, value]) => {
+          if (!trigKnownInputs.includes(id)) setCalculated(id, value);
+        });
+        if (!trigKnownInputs.includes("trig-A")) setCalculated("trig-A", A);
+        if (!trigKnownInputs.includes("trig-B")) setCalculated("trig-B", B);
+        setHint("");
+      } else {
+        if (a && b) {
+        c = Math.hypot(a, b);
+        } else if (a && c && c > a) {
+          b = Math.sqrt(c * c - a * a);
+        } else if (b && c && c > b) {
+          a = Math.sqrt(c * c - b * b);
+        } else {
+          setHint("La hipotenusa debe ser mayor que cada cateto");
+          return;
+        }
+
+        A = Math.atan2(a, b) * 180 / Math.PI;
+        B = 90 - A;
+        if (!trigKnownInputs.includes("trig-a")) setCalculated("trig-a", a);
+        if (!trigKnownInputs.includes("trig-b")) setCalculated("trig-b", b);
+        if (!trigKnownInputs.includes("trig-c")) setCalculated("trig-c", c);
+        if (!trigKnownInputs.includes("trig-A")) setCalculated("trig-A", A);
+        if (!trigKnownInputs.includes("trig-B")) setCalculated("trig-B", B);
+        setHint("");
+      }
+
+      document.getElementById("trig-visual-C").textContent = "C = 90°";
+    }
+
+    function roundTrigInput(input) {
+      if (!trigKnownInputs.includes(input.id)) return;
+      const exactValue = readPositiveValue(input);
+      if (exactValue === null) return;
+      input.dataset.exactValue = String(exactValue);
+      setTrigFieldValue(input, input.id === "trig-A" || input.id === "trig-B"
+        ? formatTrigAngle(exactValue)
+        : formatSide(exactValue));
+      renderTrigExactValues();
+    }
+
+    trigInputs.forEach((input) => {
+      input.addEventListener("input", () => {
+        trigCalculationRequested = false;
+        updateTrig(input);
+      });
+      input.addEventListener("change", () => roundTrigInput(input));
+      input.addEventListener("blur", () => roundTrigInput(input));
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          roundTrigInput(input);
+          if (!trigCalculateButton.disabled) trigCalculateButton.click();
+        }
+      });
+    });
+    trigUnit.addEventListener("change", () => updateTrig());
+    trigCalculateButton.addEventListener("click", () => {
+      trigCalculationRequested = true;
+      updateTrig();
+    });
+    updateTrig();
 
     function setPath(id, d) {
       document.getElementById(id).setAttribute("d", d);
