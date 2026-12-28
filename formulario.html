@@ -718,7 +718,8 @@
       indexedDB.deleteDatabase("bpc_pdf_comparison");
     }
 
-    const STORAGE_KEY = "formulario_pasos_spool_v5";
+    const STORAGE_KEY = "formulario_pasos_spool_v6";
+    const PREVIOUS_STORAGE_KEY = "formulario_pasos_spool_v5";
     const LEGACY_STORAGE_KEY = "formulario_pasos_spool_v4";
 
     const PASOS = [
@@ -730,28 +731,37 @@
       "Identificar corte de tubo y soldadura con resaltado en amarillo",
       "Ajustar qty en los materiales",
       "Nota de orientación de la costura del tubo",
-      "Pad de refuerzo",
+      "PAD de refuerzo / Item PAD",
       "Nota de la brida",
       "Nota FFW",
       "Slops",
+      "Nota de grados de codos",
+      "Cotas para varios tubos en un solo spool",
+      "Grados en el giro",
       "Iniciales de dibujante"
     ];
     const PASOS_ISOMETRICO = 3;
-    const PASOS_SPOOL = 9;
+    const PASOS_SPOOL = 12;
 
     function cargarEstado() {
       try {
         const estadoActual = localStorage.getItem(STORAGE_KEY);
-        const esVersionAnterior = estadoActual === null;
-        const raw = esVersionAnterior ? localStorage.getItem(LEGACY_STORAGE_KEY) : estadoActual;
+        if (estadoActual !== null) return JSON.parse(estadoActual);
+
+        const estadoAnterior = localStorage.getItem(PREVIOUS_STORAGE_KEY);
+        const esVersionV4 = estadoAnterior === null;
+        const raw = esVersionV4 ? localStorage.getItem(LEGACY_STORAGE_KEY) : estadoAnterior;
         if (!raw) return null;
         const estado = JSON.parse(raw);
-        if (esVersionAnterior && estado.checks && typeof estado.checks === "object" && !Array.isArray(estado.checks)) {
+        if (estado.checks && typeof estado.checks === "object" && !Array.isArray(estado.checks)) {
           estado.checks = Object.fromEntries(Object.entries(estado.checks).map(([key, value]) => {
             const match = /^(\d+)-(.+)$/.exec(key);
             if (!match) return [key, value];
             const pasoIdx = Number(match[1]);
-            return [pasoIdx >= 11 ? `${pasoIdx + 1}-${match[2]}` : key, value];
+            const nuevoPasoIdx = esVersionV4
+              ? (pasoIdx >= 11 ? pasoIdx + 4 : pasoIdx)
+              : (pasoIdx >= 12 ? pasoIdx + 3 : pasoIdx);
+            return [`${nuevoPasoIdx}-${match[2]}`, value];
           }));
         }
         return estado;
